@@ -84,3 +84,26 @@ row repeats them with formulas.
 
 Text that begins with `=`, `+`, `-` or `@` is written as text. It can never run as a
 formula.
+
+## Importing an Excel file
+
+The import accepts files from this application and the original German IPERKA template.
+It searches for the headings, so moved rows and columns are no problem.
+
+| In the file            | What the import looks for                                   |
+| ---------------------- | ----------------------------------------------------------- |
+| Name of the activity   | A column that begins with "Activity" or "Aktivität"         |
+| Planned and actual row | "Planned" or "Soll", followed by "Actual" or "Ist"          |
+| Working days           | The row with the most dates and the row with the most times |
+| Marked lesson          | An `x` in a lesson column                                   |
+| Milestone              | A green column without a time, or a code such as "M1"       |
+| Team                   | The list below "Totals per person" or "Stunden pro Person"  |
+
+All labels are in the file `src/files/excelLabels.ts`.
+
+Good to know:
+
+- Pairs of rows without a name and without a marked lesson are skipped.
+- An ID, a responsible person and marked lessons may be missing.
+- Colours, comments and other sheets are not imported.
+- "Alle" and "Everyone" stand for the whole team.
