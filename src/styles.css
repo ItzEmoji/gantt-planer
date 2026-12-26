@@ -607,3 +607,125 @@ legend {
   justify-content: flex-end;
   gap: 0.6rem;
 }
+
+/* ------------------------------------------------------------ settings */
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(34rem, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.settings > div {
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.panel h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+  color: var(--brand-dark);
+}
+
+.panel h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+}
+
+.rows {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+}
+
+.rows.days li {
+  border-top: 1px solid var(--line);
+}
+
+.rows.days li > button {
+  margin-left: auto;
+}
+
+.days .week {
+  flex: 0 0 4.2rem;
+  padding-top: 0.35rem;
+  color: var(--muted);
+}
+
+.lessons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.lesson-time {
+  display: flex;
+}
+
+.lesson-time button {
+  padding: 0.35rem 0.4rem;
+  text-decoration: none;
+}
+
+.commit-input {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.commit-input label {
+  font-weight: 600;
+}
+
+.commit-input .field-problem {
+  margin: 0;
+}
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.add-form .field {
+  margin: 0;
+}
+
+.add-form + .field-problem {
+  margin: 0.3rem 0 0;
+}
+
+.add-days {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--page);
+  border-radius: 8px;
+}
+
+.add-days .check {
+  width: 9.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

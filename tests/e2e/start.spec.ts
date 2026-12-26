@@ -6,7 +6,7 @@ test('an empty project opens the settings, because people and days come first', 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'IPERKA Schedule Planner' })).toBeVisible();
   await page.getByRole('button', { name: 'Create an empty project' }).click();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Team' })).toBeVisible();
 });
 
 test('the demo project is still there after a reload', async ({ page }) => {
