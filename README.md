@@ -49,6 +49,10 @@ runner, which this project does not use.
 The application consists of static files that any web server can host.
 [docs/deployment.md](docs/deployment.md) explains how to publish it on Cloudflare.
 
+## Contribute
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains branches, commits, pull requests and releases.
+
 ## Licence
 
 GNU General Public License, version 3 only. See [LICENSE](LICENSE).
