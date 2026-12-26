@@ -1,2 +1,18 @@
 # The reference workbook contains real names. It must never be committed.
 reference/
+
+# Installed packages and generated files
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Local settings that may contain secrets
+.env
+.env.*
+.dev.vars*
+
+# Cloudflare Wrangler keeps local state here
+.wrangler/

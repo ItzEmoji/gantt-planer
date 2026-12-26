@@ -1,0 +1,12 @@
+# Written by other tools or by the project owner
+bun.lock
+CHANGELOG.md
+LICENSE
+docs/prompts/
+
+# Generated files
+dist/
+test-results/
+playwright-report/
+.wrangler/
+reference/
