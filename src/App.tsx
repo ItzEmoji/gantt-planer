@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Project } from './domain/types';
 import { useProject } from './state/useProject';
+import { GanttChart } from './ui/gantt/GanttChart';
 import { Notice } from './ui/Notice';
 import { StartScreen } from './ui/StartScreen';
 
@@ -71,9 +72,15 @@ export function App() {
         </div>
       </header>
       {controls.saveProblem && <Notice message={{ kind: 'problem', text: controls.saveProblem }} />}
-      <main className="content">
-        <h2>{view}</h2>
-      </main>
+      {view === 'Schedule' ? (
+        <main className="content schedule">
+          <GanttChart project={project} change={controls.change} />
+        </main>
+      ) : (
+        <main className="content">
+          <h2>{view}</h2>
+        </main>
+      )}
       <footer className="bottom">
         <p>
           Saved automatically, but <strong>only in this browser</strong>. Your project file is the
