@@ -78,6 +78,7 @@ export function App() {
           project={project}
           change={controls.change}
           onOpenSettings={() => setView('Settings')}
+          onOpenSummary={() => setView('Summary')}
         />
       ) : view === 'Settings' ? (
         <SettingsView project={project} change={controls.change} />

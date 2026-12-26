@@ -729,3 +729,101 @@ legend {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ------------------------------------------------------------ totals and summary */
+
+.totals-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--strong-line);
+}
+
+.totals-bar dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.5rem;
+  margin: 0;
+}
+
+.totals-bar dl div {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+}
+
+.totals-bar dt {
+  color: var(--muted);
+}
+
+.totals-bar dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals-bar .over dt {
+  color: inherit;
+}
+
+.warning-link {
+  margin-left: auto;
+  background: var(--input);
+}
+
+.over {
+  background: var(--over);
+}
+
+.within {
+  background: var(--within);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(30rem, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.numbers {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.numbers th,
+.numbers td {
+  padding: 0.3rem 0.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line);
+}
+
+.numbers th:first-child {
+  text-align: left;
+}
+
+.numbers tbody th {
+  font-weight: 400;
+}
+
+.numbers thead th {
+  background: var(--heading);
+}
+
+.numbers .total > * {
+  font-weight: 600;
+}
+
+.warnings h3 {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+}
+
+.warnings ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.3rem;
+}

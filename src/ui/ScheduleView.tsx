@@ -3,11 +3,13 @@ import { addActivity, updateActivity, type ActivityDetails } from '../domain/edi
 import type { Activity, PhaseId, Project } from '../domain/types';
 import { ActivityDialog } from './ActivityDialog';
 import { GanttChart } from './gantt/GanttChart';
+import { TotalsBar } from './TotalsBar';
 
 interface Props {
   project: Project;
   change: (edit: (project: Project) => Project) => void;
   onOpenSettings: () => void;
+  onOpenSummary: () => void;
 }
 
 /** The activity form that is open: a new activity or an existing one. */
@@ -17,7 +19,7 @@ interface OpenForm {
 }
 
 /** The main view with the Gantt chart and the activity form. */
-export function ScheduleView({ project, change, onOpenSettings }: Props) {
+export function ScheduleView({ project, change, onOpenSettings, onOpenSummary }: Props) {
   const [form, setForm] = useState<OpenForm | null>(null);
 
   function save(details: ActivityDetails) {
@@ -30,6 +32,7 @@ export function ScheduleView({ project, change, onOpenSettings }: Props) {
 
   return (
     <main className="content schedule">
+      <TotalsBar project={project} onOpenSummary={onOpenSummary} />
       {project.days.length === 0 && (
         <p className="empty">
           There are no working days yet, so no lessons can be marked.{' '}
