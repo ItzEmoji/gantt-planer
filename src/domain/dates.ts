@@ -1,9 +1,12 @@
+import { currentLanguage } from '../language/language';
+
 /*
  * Calendar dates are strings such as "2026-11-05". Calculations use UTC, a time
  * without time zones or summer time, so a date can never shift by a day.
  */
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const GERMAN_WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function toUtc(date: string): Date {
@@ -62,12 +65,11 @@ export function weeklyDates(weekday: number, from: string, to: string): string[]
   return dates;
 }
 
-/** Formats a date for people, for example "Thu 5 Nov 2026". */
+/** Formats a date for people: "Thu 5 Nov 2026" in English and "Do 5.11.2026" in German. */
 export function formatDate(date: string): string {
-  return `${WEEKDAYS[weekdayOf(date)]} ${formatShortDate(date)} ${date.slice(0, 4)}`;
-}
-
-/** Formats a date without weekday and year, for example "5 Nov". */
-export function formatShortDate(date: string): string {
-  return `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
+  const [year = '', month = '', day = ''] = date.split('-');
+  const weekday = weekdayOf(date);
+  return currentLanguage() === 'de'
+    ? `${GERMAN_WEEKDAYS[weekday]} ${Number(day)}.${Number(month)}.${year}`
+    : `${WEEKDAYS[weekday]} ${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }

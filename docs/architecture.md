@@ -11,6 +11,7 @@ flowchart TD
   State["src/state<br>Current project, undo, automatic copy"]
   Domain["src/domain<br>Data, rules and calculations"]
   Files["src/files<br>Project file and Excel"]
+  Language["src/language<br>Texts in English and German"]
   Browser[("Local storage<br>of the browser")]
   Disk[("Files of the user<br>.iperka.json and .xlsx")]
 
@@ -20,11 +21,15 @@ flowchart TD
   State --> Domain
   State --> Files
   Files --> Domain
+  UI --> Language
+  State --> Language
+  Files --> Language
+  Domain --> Language
   State <--> Browser
   Files <--> Disk
 ```
 
-An arrow means “uses”. `src/domain` uses none of the others. It knows nothing about
+An arrow means “uses”. `src/domain` uses only the texts. It knows nothing about
 React, Excel or the browser, so its rules are easy to test and to explain.
 
 ## The parts
@@ -40,6 +45,9 @@ the automatic copy. `useProject.ts` connects both with React.
 **`src/files`** reads and writes files. `projectFile.ts` handles JSON and
 `excelExport.ts` and `excelImport.ts` handle Excel. `excelLayout.ts` decides which row
 and column everything goes to. Only this folder knows ExcelJS.
+
+**`src/language`** translates every text. `t('Add person')` returns the text in the current
+language. `german.ts` contains all translations.
 
 **`src/ui`** contains the React components. `ui/gantt` is the chart and `ui/settings`
 the settings page. `App.tsx` chooses the view.
@@ -65,18 +73,19 @@ the settings page. `App.tsx` chooses the view.
 
 ## Where to change what
 
-| I want to …                         | Look at                                            |
-| ----------------------------------- | -------------------------------------------------- |
-| change how hours are calculated     | `src/domain/calculations.ts` and `excelExport.ts`  |
-| add or change a warning             | `src/domain/warnings.ts` and `ui/SummaryView.tsx`  |
-| change the phases or the ID letters | `src/domain/phases.ts`                             |
-| change the usual lesson times       | `src/domain/project.ts`                            |
-| add a field to an activity          | `types.ts`, `projectFile.ts`, `ActivityDialog.tsx` |
-| change the look of the Excel file   | `src/files/excelExport.ts`                         |
-| accept another label in an import   | `src/files/excelLabels.ts`                         |
-| change colours or spacing           | `src/styles.css`                                   |
-| change the demo project             | `src/domain/demo.ts`                               |
-| update the licences of the packages | `public/THIRD-PARTY-LICENSES.txt`                  |
+| I want to …                         | Look at                                              |
+| ----------------------------------- | ---------------------------------------------------- |
+| change how hours are calculated     | `src/domain/calculations.ts` and `excelExport.ts`    |
+| add or change a warning             | `src/domain/warnings.ts` and `ui/SummaryView.tsx`    |
+| change the phases or the ID letters | `src/domain/phases.ts`                               |
+| change or add a text                | `src/language/german.ts` and the place that shows it |
+| change the usual lesson times       | `src/domain/project.ts`                              |
+| add a field to an activity          | `types.ts`, `projectFile.ts`, `ActivityDialog.tsx`   |
+| change the look of the Excel file   | `src/files/excelExport.ts`                           |
+| accept another label in an import   | `src/files/excelLabels.ts`                           |
+| change colours or spacing           | `src/styles.css`                                     |
+| change the demo project             | `src/domain/demo.ts`                                 |
+| update the licences of the packages | `public/THIRD-PARTY-LICENSES.txt`                    |
 
 The hours are calculated twice on purpose: once in the application and once by the
 formulas in the Excel file. Tests compare both. If you change a rule, change both.

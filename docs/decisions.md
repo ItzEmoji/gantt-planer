@@ -68,3 +68,16 @@ fails if the file and the real contents differ.
 
 LibreOffice is not installed on the development computer. The exported files were opened,
 recalculated and printed with Microsoft Excel instead. LibreOffice has not been tested.
+
+## 9. German as a second language of the interface
+
+The assignment asked for an English interface only. The project owner later wanted German as
+well. All translations are in one file, and the English text itself is the key. The code
+stays readable, and TypeScript refuses a text that has no translation. A translation library
+would be too much for two languages.
+
+- The first visit uses the language of the browser. After that, the last choice counts.
+- "Planned" and "Actual" are called "Soll" and "Ist", like in the German template.
+- The letters of the activity IDs, such as `D` for "Entscheiden", are the same in both
+  languages. A project therefore does not change when the language changes.
+- The exported Excel file stays English, because that is what the assignment asks for.

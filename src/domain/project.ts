@@ -1,3 +1,4 @@
+import { t } from '../language/language';
 import { createId } from './ids';
 import type { Lesson, Project, WorkingDay } from './types';
 
@@ -8,7 +9,7 @@ export const DEFAULT_LESSON_TIMES = ['13:55', '14:45', '15:35'];
 export const DEFAULT_HOURS_PER_LESSON = 0.75;
 
 /** Creates a project without people, days or activities. */
-export function createEmptyProject(title = 'New IPERKA project'): Project {
+export function createEmptyProject(title = t('New IPERKA project')): Project {
   return {
     formatVersion: 1,
     title,

@@ -1,4 +1,5 @@
 import type { Project } from '../domain/types';
+import { t } from '../language/language';
 import { importExcel } from './excelImport';
 import { FileError } from './fileError';
 import { parseProject } from './projectFile';
@@ -18,7 +19,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export async function openFile(file: Blob): Promise<OpenedFile> {
   if (file.size > MAX_BYTES) {
     throw new FileError(
-      'This file is larger than 10 MB, so it is probably not a schedule. Choose another file.',
+      t('This file is larger than 10 MB, so it is probably not a schedule. Choose another file.'),
     );
   }
   const data = await file.arrayBuffer();
@@ -30,8 +31,9 @@ export async function openFile(file: Blob): Promise<OpenedFile> {
   const text = new TextDecoder().decode(data);
   if (!text.trimStart().startsWith('{')) {
     throw new FileError(
-      'This is neither a project file nor an Excel file. Choose a file that ends in ' +
-        '".iperka.json" or ".xlsx". Save old .xls files as .xlsx in Excel first.',
+      t(
+        'This is neither a project file nor an Excel file. Choose a file that ends in ".iperka.json" or ".xlsx". Save old .xls files as .xlsx in Excel first.',
+      ),
     );
   }
   return { kind: 'project file', project: parseProject(text), notes: [] };

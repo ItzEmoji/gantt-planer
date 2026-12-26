@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { t } from '../language/language';
 
 interface Props {
   className?: string;
@@ -19,7 +20,7 @@ export function OpenFileButton({ className, children, onFile }: Props) {
         type="file"
         accept=".json,.xlsx"
         hidden
-        aria-label="File to open"
+        aria-label={t('File to open')}
         onChange={(event) => {
           const file = event.target.files?.[0];
           // Without this, choosing the same file again would do nothing.

@@ -2,9 +2,18 @@ import { useState, type FormEvent } from 'react';
 import { formatDate, isValidDate, isValidTime, weekdayOf, weeklyDates } from '../../domain/dates';
 import { addDays } from '../../domain/editDays';
 import { DEFAULT_LESSON_TIMES } from '../../domain/project';
+import { t, type Text } from '../../language/language';
 import type { SettingsProps } from './SettingsView';
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAYS: Text[] = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 /** Reads "13:55, 14:45" as a sorted list. Returns null if a time is wrong. */
 function readTimes(text: string): string[] | null {
@@ -31,13 +40,13 @@ export function AddDaysForm({ project, change }: SettingsProps) {
   function add(event: FormEvent) {
     event.preventDefault();
     const lessonTimes = readTimes(times);
-    if (!isValidDate(from)) setProblem('Choose the date of the first day.');
+    if (!isValidDate(from)) setProblem(t('Choose the date of the first day.'));
     else if (until !== '' && until < from) {
-      setProblem('The last day is before the first day. Choose a later date.');
+      setProblem(t('The last day is before the first day. Choose a later date.'));
     } else if (!lessonTimes) {
-      setProblem('Enter different start times separated by commas, for example 13:55, 14:45.');
+      setProblem(t('Enter different start times separated by commas, for example 13:55, 14:45.'));
     } else if (dates.length === 0) {
-      setProblem('These days are already in the project or not selected.');
+      setProblem(t('These days are already in the project or not selected.'));
     } else {
       change((current) => addDays(current, dates, lessonTimes));
       setProblem(null);
@@ -49,14 +58,14 @@ export function AddDaysForm({ project, change }: SettingsProps) {
 
   return (
     <form className="add-days" onSubmit={add} noValidate>
-      <h3>Add working days</h3>
+      <h3>{t('Add working days')}</h3>
       <div className="field-row">
         <label className="field">
-          First day
+          {t('First day')}
           <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
         </label>
         <label className="field">
-          Repeat every week until (optional)
+          {t('Repeat every week until (optional)')}
           <input
             type="date"
             min={from}
@@ -65,16 +74,20 @@ export function AddDaysForm({ project, change }: SettingsProps) {
           />
         </label>
         <label className="field">
-          Lesson start times
+          {t('Lesson start times')}
           <input value={times} onChange={(event) => setTimes(event.target.value)} />
         </label>
       </div>
       {candidates.length > 1 && (
         <fieldset>
           <legend>
-            Every {WEEKDAYS[weekdayOf(from)]}: {dates.length} of {candidates.length} selected
+            {t('Every {weekday}: {selected} of {count} selected', {
+              weekday: t(WEEKDAYS[weekdayOf(from)] ?? 'Day'),
+              selected: dates.length,
+              count: candidates.length,
+            })}
           </legend>
-          <p className="hint">Clear the days without lessons, for example holidays.</p>
+          <p className="hint">{t('Clear the days without lessons, for example holidays.')}</p>
           {candidates.map((date) => (
             <label key={date} className="check">
               <input
@@ -96,7 +109,9 @@ export function AddDaysForm({ project, change }: SettingsProps) {
           {problem}
         </p>
       )}
-      <button type="submit">{dates.length > 1 ? `Add ${dates.length} days` : 'Add day'}</button>
+      <button type="submit">
+        {dates.length > 1 ? t('Add {count} days', { count: dates.length }) : t('Add day')}
+      </button>
     </form>
   );
 }

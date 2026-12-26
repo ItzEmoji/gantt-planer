@@ -1,8 +1,9 @@
+import { t, type Text } from '../language/language';
 import { createId } from './ids';
 import { createDay } from './project';
 import { EVERYONE, type Activity, type PhaseId, type Project } from './types';
 
-/** Creates an example project with invented people. */
+/** Creates an example project with invented people, in the current language. */
 export function createDemoProject(): Project {
   const [sam, mia, lena, tim] = [
     'Sam Example',
@@ -30,7 +31,7 @@ export function createDemoProject(): Project {
   function activity(
     phase: PhaseId,
     label: string,
-    name: string,
+    name: Text,
     responsible: Named | typeof EVERYONE | null,
     contributors: Named[],
     planned: number[],
@@ -41,7 +42,7 @@ export function createDemoProject(): Project {
       id: createId(),
       phase,
       label,
-      name,
+      name: t(name),
       responsible: responsible === EVERYONE || !responsible ? responsible : responsible.id,
       contributorIds: contributors.map((person) => person.id),
       planned: toIds(planned),
@@ -51,14 +52,14 @@ export function createDemoProject(): Project {
 
   return {
     formatVersion: 1,
-    title: 'Demo: a small web server for the school',
+    title: t('Demo: a small web server for the school'),
     hoursPerLesson: 0.75,
     people: [sam, mia, lena, tim],
     days,
     milestones: [
-      { id: createId(), name: 'Assignment understood', afterDayId: days[1]?.id ?? '' },
-      { id: createId(), name: 'Solution chosen', afterDayId: days[3]?.id ?? '' },
-      { id: createId(), name: 'Server is running', afterDayId: days[7]?.id ?? '' },
+      { id: createId(), name: t('Assignment understood'), afterDayId: days[1]?.id ?? '' },
+      { id: createId(), name: t('Solution chosen'), afterDayId: days[3]?.id ?? '' },
+      { id: createId(), name: t('Server is running'), afterDayId: days[7]?.id ?? '' },
     ],
     activities: [
       activity('inform', 'I1', 'Read the assignment', EVERYONE, [], [1], [1]),

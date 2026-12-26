@@ -1,4 +1,5 @@
 import { formatHours } from '../../domain/calculations';
+import { t } from '../../language/language';
 import { CommitInput } from '../CommitInput';
 import type { SettingsProps } from './SettingsView';
 
@@ -10,7 +11,7 @@ export function GeneralSettings({ project, change }: SettingsProps) {
     // People in Switzerland may type a comma or a point.
     const hoursPerLesson = Number(text.replace(',', '.'));
     if (!(hoursPerLesson > 0 && hoursPerLesson <= 24)) {
-      return 'Enter the hours as a number above 0, for example 0.75 for 45 minutes.';
+      return t('Enter the hours as a number above 0, for example 0.75 for 45 minutes.');
     }
     change((current) => ({ ...current, hoursPerLesson }));
     return null;
@@ -18,10 +19,10 @@ export function GeneralSettings({ project, change }: SettingsProps) {
 
   return (
     <section className="panel" aria-labelledby="general-heading">
-      <h2 id="general-heading">Project</h2>
+      <h2 id="general-heading">{t('Project')}</h2>
       <div className="field-row">
         <CommitInput
-          label="Title"
+          label={t('Title')}
           size={34}
           value={project.title}
           onCommit={(title) => {
@@ -30,7 +31,7 @@ export function GeneralSettings({ project, change }: SettingsProps) {
           }}
         />
         <CommitInput
-          label={`Hours per lesson (${minutes} minutes)`}
+          label={t('Hours per lesson ({minutes} minutes)', { minutes })}
           size={6}
           value={String(project.hoursPerLesson)}
           onCommit={changeHours}

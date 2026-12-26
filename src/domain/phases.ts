@@ -1,9 +1,11 @@
+import type { Text } from '../language/language';
 import type { Activity, PhaseId } from './types';
 
 /** Name and ID prefix of a phase. */
 export interface Phase {
   id: PhaseId;
-  name: string;
+  /** The English name. Use t() to show it in the current language. */
+  name: Text;
   prefix: string;
 }
 

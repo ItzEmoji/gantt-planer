@@ -1,4 +1,5 @@
 import type { Person } from './types';
+import { t } from '../language/language';
 
 /** Words that mean the whole team and are therefore not allowed as names. */
 const RESERVED_NAMES = ['everyone', 'alle'];
@@ -18,16 +19,18 @@ export function findPerson(people: Person[], name: string): Person | undefined {
  * name is fine. Pass the person's own ID when an existing person is renamed.
  */
 export function personNameProblem(name: string, people: Person[], ownId?: string): string | null {
-  if (name.trim() === '') return 'Enter a name.';
+  if (name.trim() === '') return t('Enter a name.');
   if (name.includes(',')) {
-    return 'A name cannot contain a comma, because commas separate the contributors in Excel.';
+    return t('A name cannot contain a comma, because commas separate the contributors in Excel.');
   }
   if (RESERVED_NAMES.includes(nameKey(name))) {
-    return `"${name.trim()}" means the whole team. Choose a different name.`;
+    return t('"{name}" means the whole team. Choose a different name.', { name: name.trim() });
   }
   const existing = findPerson(people, name);
   if (existing && existing.id !== ownId) {
-    return `"${existing.name}" is already in the team. Add something that tells them apart.`;
+    return t('"{name}" is already in the team. Add something that tells them apart.', {
+      name: existing.name,
+    });
   }
   return null;
 }

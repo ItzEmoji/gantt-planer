@@ -1,3 +1,5 @@
+import { t } from '../language/language';
+
 /** A message for the user. */
 export interface Message {
   kind: 'info' | 'problem';
@@ -15,12 +17,12 @@ export function Notice({ message, onClose }: Props) {
   return (
     <div className={`notice ${message.kind}`} role={isProblem ? 'alert' : 'status'}>
       <p>
-        <strong>{isProblem ? 'Problem: ' : 'Done: '}</strong>
+        <strong>{isProblem ? t('Problem: ') : t('Done: ')}</strong>
         {message.text}
       </p>
       {onClose && (
         <button type="button" className="quiet" onClick={onClose}>
-          Close
+          {t('Close')}
         </button>
       )}
     </div>

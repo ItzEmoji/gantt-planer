@@ -15,8 +15,9 @@ import { formatDate } from '../domain/dates';
 import { PHASES } from '../domain/phases';
 import type { Project } from '../domain/types';
 import { findWarnings, type WarningKind } from '../domain/warnings';
+import { t, type Text } from '../language/language';
 
-const WARNING_TITLES: Record<WarningKind, string> = {
+const WARNING_TITLES: Record<WarningKind, Text> = {
   'day-overbooked': 'Days with more work than time',
   'person-double-booked': 'People with several activities at the same time',
   'no-responsible': 'Activities without a responsible person',
@@ -32,28 +33,28 @@ export function SummaryView({ project }: { project: Project }) {
   return (
     <main className="content summary" tabIndex={0}>
       <section className="panel" aria-labelledby="overview-heading">
-        <h2 id="overview-heading">Overview</h2>
+        <h2 id="overview-heading">{t('Overview')}</h2>
         <table className="numbers">
           <thead>
             <tr>
-              <th scope="col">Hours of the whole team</th>
-              <th scope="col">Planned</th>
-              <th scope="col">Actual</th>
+              <th scope="col">{t('Hours of the whole team')}</th>
+              <th scope="col">{t('Planned')}</th>
+              <th scope="col">{t('Actual')}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Available time</th>
+              <th scope="row">{t('Available time')}</th>
               <td>{formatHours(available)}</td>
               <td>{formatHours(available)}</td>
             </tr>
             <tr>
-              <th scope="row">Team hours</th>
+              <th scope="row">{t('Team hours')}</th>
               <td>{formatHours(total.planned)}</td>
               <td>{formatHours(total.actual)}</td>
             </tr>
             <tr>
-              <th scope="row">Reserve (available − team hours)</th>
+              <th scope="row">{t('Reserve (available − team hours)')}</th>
               <Reserve hours={left.planned} />
               <Reserve hours={left.actual} />
             </tr>
@@ -62,20 +63,20 @@ export function SummaryView({ project }: { project: Project }) {
       </section>
       <Warnings project={project} />
       <HoursTable
-        title="Hours per phase"
+        title={t('Hours per phase')}
         rows={[
-          ...PHASES.map((phase) => ({ name: phase.name, hours: phaseHours(project, phase.id) })),
-          { name: 'Total', hours: total },
+          ...PHASES.map((phase) => ({ name: t(phase.name), hours: phaseHours(project, phase.id) })),
+          { name: t('Total'), hours: total },
         ]}
       />
       <HoursTable
-        title="Hours per person"
+        title={t('Hours per person')}
         rows={[
           ...project.people.map((person) => ({
             name: person.name,
             hours: personHours(project, person.id),
           })),
-          { name: 'Unassigned', hours: unassignedHours(project) },
+          { name: t('Unassigned'), hours: unassignedHours(project) },
         ]}
       />
       <DaysTable project={project} />
@@ -90,17 +91,17 @@ function HoursTable({ title, rows }: { title: string; rows: { name: string; hour
       <table className="numbers">
         <thead>
           <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Planned</th>
-            <th scope="col">Actual</th>
-            <th scope="col">Difference</th>
+            <th scope="col">{t('Name')}</th>
+            <th scope="col">{t('Planned')}</th>
+            <th scope="col">{t('Actual')}</th>
+            <th scope="col">{t('Difference')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(({ name, hours }, index) => {
             const change = difference(hours);
             return (
-              <tr key={index} className={name === 'Total' ? 'total' : undefined}>
+              <tr key={index} className={name === t('Total') ? 'total' : undefined}>
                 <th scope="row">{name}</th>
                 <td>{formatHours(hours.planned)}</td>
                 <td>{formatHours(hours.actual)}</td>
@@ -119,17 +120,17 @@ function HoursTable({ title, rows }: { title: string; rows: { name: string; hour
 function DaysTable({ project }: { project: Project }) {
   return (
     <section className="panel" aria-labelledby="days-summary-heading">
-      <h2 id="days-summary-heading">Team hours per day</h2>
-      {project.days.length === 0 && <p className="hint">There are no working days yet.</p>}
+      <h2 id="days-summary-heading">{t('Team hours per day')}</h2>
+      {project.days.length === 0 && <p className="hint">{t('There are no working days yet.')}</p>}
       {project.days.length > 0 && (
         <table className="numbers">
           <thead>
             <tr>
-              <th scope="col">Day</th>
-              <th scope="col">Available</th>
-              <th scope="col">Planned</th>
-              <th scope="col">Actual</th>
-              <th scope="col">Reserve (planned)</th>
+              <th scope="col">{t('Day')}</th>
+              <th scope="col">{t('Available')}</th>
+              <th scope="col">{t('Planned')}</th>
+              <th scope="col">{t('Actual')}</th>
+              <th scope="col">{t('Reserve (planned)')}</th>
             </tr>
           </thead>
           <tbody>
@@ -165,15 +166,15 @@ function Warnings({ project }: { project: Project }) {
   );
   return (
     <section className="panel warnings" aria-labelledby="warnings-heading">
-      <h2 id="warnings-heading">Warnings ({warnings.length})</h2>
+      <h2 id="warnings-heading">{t('Warnings ({count})', { count: warnings.length })}</h2>
       {warnings.length === 0 ? (
-        <p>Everything fits together.</p>
+        <p>{t('Everything fits together.')}</p>
       ) : (
-        <p className="hint">Warnings only inform you. You can still export the schedule.</p>
+        <p className="hint">{t('Warnings only inform you. You can still export the schedule.')}</p>
       )}
       {kinds.map((kind) => (
         <div key={kind}>
-          <h3>⚠ {WARNING_TITLES[kind]}</h3>
+          <h3>⚠ {t(WARNING_TITLES[kind])}</h3>
           <ul>
             {warnings
               .filter((warning) => warning.kind === kind)
