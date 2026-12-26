@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { activitiesNaming, addPerson, removePerson, renamePerson } from '../../domain/editPeople';
 import { personNameProblem } from '../../domain/names';
 import type { Person } from '../../domain/types';
+import { t } from '../../language/language';
 import { CommitInput } from '../CommitInput';
 import { ConfirmDialog } from '../ConfirmDialog';
 import type { SettingsProps } from './SettingsView';
@@ -40,24 +41,25 @@ export function PeopleSettings({ project, change }: SettingsProps) {
   function describeEffect(person: Person): string {
     const activities = activitiesNaming(project, person.id);
     const names = activities.map((activity) => [activity.label, activity.name].join(' ').trim());
-    return (
-      `${person.name} is assigned to ${activities.length} ` +
-      `${activities.length === 1 ? 'activity' : 'activities'}: ${names.join(', ')}. ` +
-      'The activities stay, but without this person.'
+    return t(
+      activities.length === 1
+        ? '{name} is assigned to {count} activity: {activities}. The activities stay, but without this person.'
+        : '{name} is assigned to {count} activities: {activities}. The activities stay, but without this person.',
+      { name: person.name, count: activities.length, activities: names.join(', ') },
     );
   }
 
   return (
     <section className="panel" aria-labelledby="people-heading">
-      <h2 id="people-heading">Team</h2>
+      <h2 id="people-heading">{t('Team')}</h2>
       {project.people.length === 0 && (
-        <p className="hint">Add everyone who works on the project.</p>
+        <p className="hint">{t('Add everyone who works on the project.')}</p>
       )}
       <ul className="rows">
         {project.people.map((person) => (
           <li key={person.id}>
             <CommitInput
-              label={`Name of ${person.name}`}
+              label={t('Name of {name}', { name: person.name })}
               hideLabel
               size={30}
               value={person.name}
@@ -66,16 +68,16 @@ export function PeopleSettings({ project, change }: SettingsProps) {
             <button
               type="button"
               onClick={() => requestDelete(person)}
-              aria-label={`Delete ${person.name}`}
+              aria-label={t('Delete {name}', { name: person.name })}
             >
-              Delete
+              {t('Delete')}
             </button>
           </li>
         ))}
       </ul>
       <form className="add-form" onSubmit={add} noValidate>
         <label className="field">
-          New person
+          {t('New person')}
           <input
             size={30}
             value={name}
@@ -84,7 +86,7 @@ export function PeopleSettings({ project, change }: SettingsProps) {
             aria-describedby={problem ? 'person-problem' : undefined}
           />
         </label>
-        <button type="submit">Add person</button>
+        <button type="submit">{t('Add person')}</button>
       </form>
       {problem && (
         <p id="person-problem" className="field-problem" role="alert">
@@ -93,9 +95,9 @@ export function PeopleSettings({ project, change }: SettingsProps) {
       )}
       {toDelete && (
         <ConfirmDialog
-          title={`Delete ${toDelete.name}?`}
+          title={t('Delete {name}?', { name: toDelete.name })}
           text={describeEffect(toDelete)}
-          confirmLabel="Delete person"
+          confirmLabel={t('Delete person')}
           onConfirm={() => remove(toDelete)}
           onClose={() => setToDelete(null)}
         />

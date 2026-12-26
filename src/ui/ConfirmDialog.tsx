@@ -1,4 +1,5 @@
 import { Dialog } from './Dialog';
+import { t } from '../language/language';
 
 interface Props {
   title: string;
@@ -14,10 +15,10 @@ export function ConfirmDialog({ title, text, confirmLabel, onConfirm, onClose }:
   return (
     <Dialog title={title} onClose={onClose}>
       <p>{text}</p>
-      <p className="hint">You can bring everything back with Undo.</p>
+      <p className="hint">{t('You can bring everything back with Undo.')}</p>
       <div className="buttons">
         <button type="button" autoFocus onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="primary" onClick={onConfirm}>
           {confirmLabel}

@@ -1,6 +1,7 @@
 import { formatHours, totalHours } from '../domain/calculations';
 import { allLessons } from '../domain/project';
 import type { OpenedFile } from '../files/openFile';
+import { t } from '../language/language';
 import { Dialog } from './Dialog';
 
 interface Props {
@@ -17,15 +18,24 @@ export function ImportPreview({ file, replaces, onImport, onClose }: Props) {
   const isExcel = kind === 'Excel file';
   const total = totalHours(project);
   const found: [name: string, count: number | string][] = [
-    ['People', project.people.length],
-    ['Working days', `${project.days.length} (${allLessons(project).length} lessons)`],
-    ['Activities', project.activities.length],
-    ['Milestones', project.milestones.length],
-    ['Planned team hours', formatHours(total.planned)],
-    ['Actual team hours', formatHours(total.actual)],
+    [t('People'), project.people.length],
+    [
+      t('Working days'),
+      t('{days} ({lessons} lessons)', {
+        days: project.days.length,
+        lessons: allLessons(project).length,
+      }),
+    ],
+    [t('Activities'), project.activities.length],
+    [t('Milestones'), project.milestones.length],
+    [t('Planned team hours'), formatHours(total.planned)],
+    [t('Actual team hours'), formatHours(total.actual)],
   ];
   return (
-    <Dialog title={isExcel ? 'Import this schedule?' : 'Open this project?'} onClose={onClose}>
+    <Dialog
+      title={isExcel ? t('Import this schedule?') : t('Open this project?')}
+      onClose={onClose}
+    >
       <p>
         <strong>{project.title}</strong>
       </p>
@@ -39,8 +49,8 @@ export function ImportPreview({ file, replaces, onImport, onClose }: Props) {
           ))}
         </tbody>
       </table>
-      {isExcel && <h3>Please check</h3>}
-      {isExcel && notes.length === 0 && <p>Nothing was skipped or unclear.</p>}
+      {isExcel && <h3>{t('Please check')}</h3>}
+      {isExcel && notes.length === 0 && <p>{t('Nothing was skipped or unclear.')}</p>}
       {notes.length > 0 && (
         <ul className="notes">
           {notes.map((note, index) => (
@@ -50,15 +60,15 @@ export function ImportPreview({ file, replaces, onImport, onClose }: Props) {
       )}
       <p className="hint">
         {replaces
-          ? 'This replaces your current project. You can go back with Undo.'
-          : 'Nothing has been opened yet.'}
+          ? t('This replaces your current project. You can go back with Undo.')
+          : t('Nothing has been opened yet.')}
       </p>
       <div className="buttons">
         <button type="button" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="primary" onClick={onImport}>
-          {isExcel ? 'Import' : 'Open'}
+          {isExcel ? t('Import') : t('Open')}
         </button>
       </div>
     </Dialog>

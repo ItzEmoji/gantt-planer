@@ -19,9 +19,10 @@ import {
 import { PHASES } from '../../domain/phases';
 import { EVERYONE, type Activity, type PhaseId, type Project } from '../../domain/types';
 import { findWarnings } from '../../domain/warnings';
+import { t, type Text } from '../../language/language';
 import { barShape, buildTimeline, type Segment, type TimelineLesson } from './timeline';
 
-const LANES: { id: Lane; name: string }[] = [
+const LANES: { id: Lane; name: Text }[] = [
   { id: 'planned', name: 'Planned' },
   { id: 'actual', name: 'Actual' },
 ];
@@ -174,7 +175,7 @@ export function GanttChart({ project, change, onAdd, onEdit }: Props) {
         onPointerCancel={() => setDrag(null)}
         onClick={handleClick}
         role="grid"
-        aria-label="Gantt chart"
+        aria-label={t('Gantt chart')}
       >
         <colgroup>
           <col className="activity-column" />
@@ -195,17 +196,17 @@ export function GanttChart({ project, change, onAdd, onEdit }: Props) {
               <Fragment key={phase.id}>
                 <tr className="phase">
                   <th scope="rowgroup" className="activity-column">
-                    {phase.name}
+                    {t(phase.name)}
                     <button
                       type="button"
                       className="add"
                       onClick={() => onAdd(phase.id)}
-                      aria-label={`Add an activity to ${phase.name}`}
+                      aria-label={t('Add an activity to {phase}', { phase: t(phase.name) })}
                     >
-                      + Activity
+                      {t('+ Activity')}
                     </button>
                   </th>
-                  <td className="lane-column" title="Team hours: planned / actual">
+                  <td className="lane-column" title={t('Team hours: planned / actual')}>
                     {formatHours(hours.planned)} / {formatHours(hours.actual)} h
                   </td>
                   {timeline.map((segment) =>
@@ -240,12 +241,12 @@ export function GanttChart({ project, change, onAdd, onEdit }: Props) {
                           </th>
                         )}
                         <th scope="row" className="lane-column">
-                          <span>{lane.name}</span>
+                          <span>{t(lane.name)}</span>
                           <span>{formatHours(hoursPerPerson(project, activity)[lane.id])} h</span>
                         </th>
                         <LaneCells
                           timeline={timeline}
-                          name={`${activity.label} ${activity.name}, ${lane.name.toLowerCase()}`}
+                          name={`${activity.label} ${activity.name}, ${t(lane.name).toLowerCase()}`}
                           row={row}
                           marks={visibleMarks(row)}
                           tabStop={tabStop.row === row ? tabStop.lesson : null}
@@ -275,23 +276,23 @@ function TimelineHeader({ timeline }: { timeline: Segment[] }) {
     <thead>
       <tr>
         <th scope="col" rowSpan={3} className="activity-column">
-          Activity
+          {t('Activity')}
         </th>
         <th scope="col" rowSpan={3} className="lane-column">
-          Hours per person
+          {t('Hours per person')}
         </th>
         {timeline.map((segment) =>
           segment.kind === 'day' ? (
             <th key={segment.day.id} colSpan={segment.lessons.length} className="day-start">
-              Week {isoWeek(segment.day.date)}
+              {t('Week {number}', { number: isoWeek(segment.day.date) })}
             </th>
           ) : (
             <th
               key={segment.milestone.id}
               rowSpan={3}
               className="milestone"
-              title={`Milestone: ${segment.milestone.name}`}
-              aria-label={`Milestone: ${segment.milestone.name}`}
+              title={t('Milestone: {name}', { name: segment.milestone.name })}
+              aria-label={t('Milestone: {name}', { name: segment.milestone.name })}
             >
               ◆
             </th>
@@ -335,30 +336,30 @@ interface ActivityCellProps {
 /** Visible ID, name and people of an activity, with buttons to change it. */
 function ActivityCell({ project, activity, change, onEdit, warnings }: ActivityCellProps) {
   const people = describePeople(project, activity);
-  const name = activity.name || 'Activity without a name';
+  const name = activity.name || t('Activity without a name');
   const siblings = activitiesOf(project, activity.phase);
   const tools = [
     {
       symbol: '↑',
-      label: 'Move up',
+      label: t('Move up'),
       disabled: siblings[0] === activity,
       edit: (current: Project) => moveActivity(current, activity.id, -1),
     },
     {
       symbol: '↓',
-      label: 'Move down',
+      label: t('Move down'),
       disabled: siblings.at(-1) === activity,
       edit: (current: Project) => moveActivity(current, activity.id, 1),
     },
     {
       symbol: '⧉',
-      label: 'Duplicate',
+      label: t('Duplicate'),
       disabled: false,
       edit: (current: Project) => duplicateActivity(current, activity.id),
     },
     {
       symbol: '✕',
-      label: 'Delete',
+      label: t('Delete'),
       disabled: false,
       edit: (current: Project) => removeActivity(current, activity.id),
     },
@@ -369,7 +370,7 @@ function ActivityCell({ project, activity, change, onEdit, warnings }: ActivityC
       <button
         type="button"
         className="name"
-        title={`Edit ${name}`}
+        title={t('Edit {name}', { name })}
         onClick={() => onEdit(activity)}
       >
         {name}
@@ -380,7 +381,7 @@ function ActivityCell({ project, activity, change, onEdit, warnings }: ActivityC
             className="warning-sign"
             role="img"
             title={warnings.join('\n')}
-            aria-label={`Warning: ${warnings.join(' ')}`}
+            aria-label={t('Warning: {text}', { text: warnings.join(' ') })}
           >
             ⚠
           </span>
@@ -412,10 +413,10 @@ function describePeople(project: Project, activity: Activity): string {
   const nameOf = (id: string) => project.people.find((person) => person.id === id)?.name ?? '';
   const responsible =
     activity.responsible === EVERYONE
-      ? 'Everyone'
+      ? t('Everyone')
       : activity.responsible
         ? nameOf(activity.responsible)
-        : 'Nobody responsible';
+        : t('Nobody responsible');
   const contributors = activity.contributorIds.filter((id) => id !== activity.responsible);
   return contributors.length > 0
     ? `${responsible} + ${contributors.map(nameOf).join(', ')}`

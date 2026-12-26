@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, expect, test } from 'vitest';
 import { GERMAN } from './german';
 import { setLanguage, t } from './language';
@@ -22,4 +23,12 @@ test.each(Object.entries(GERMAN))('"%s" has the same values in German', (english
   expect(placeholders(german)).toEqual(placeholders(english));
   // Swiss spelling uses "ss".
   expect(german).not.toContain('ß');
+});
+
+test('every translation is used', () => {
+  const code = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.tsx?$/.test(file) && !/german\.ts|\.test\./.test(file))
+    .map((file) => readFileSync(`src/${file}`, 'utf8'))
+    .join('\n');
+  expect(Object.keys(GERMAN).filter((text) => !code.includes(`'${text}'`))).toEqual([]);
 });

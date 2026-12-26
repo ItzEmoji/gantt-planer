@@ -4,10 +4,13 @@ import type { Project } from './domain/types';
 import { downloadExcelFile, downloadProjectFile } from './files/download';
 import { FileError } from './files/fileError';
 import { openFile, type OpenedFile } from './files/openFile';
+import { useLanguage } from './language/useLanguage';
 import { useProject } from './state/useProject';
+import { t, type Text } from './language/language';
 import { AboutDialog } from './ui/AboutDialog';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { ImportPreview } from './ui/ImportPreview';
+import { LanguageButton } from './ui/LanguageButton';
 import { Notice, type Message } from './ui/Notice';
 import { OpenFileButton } from './ui/OpenFileButton';
 import { ScheduleView } from './ui/ScheduleView';
@@ -15,11 +18,12 @@ import { SettingsView } from './ui/settings/SettingsView';
 import { StartScreen } from './ui/StartScreen';
 import { SummaryView } from './ui/SummaryView';
 
-const VIEWS = ['Schedule', 'Summary', 'Settings'] as const;
+const VIEWS = ['Schedule', 'Summary', 'Settings'] as const satisfies Text[];
 type View = (typeof VIEWS)[number];
 
 /** The whole application. */
 export function App() {
+  const [language, setLanguage] = useLanguage();
   const controls = useProject();
   const { project, undo, redo } = controls;
   const [view, setView] = useState<View>('Schedule');
@@ -61,7 +65,7 @@ export function App() {
       const text =
         error instanceof FileError
           ? error.message
-          : 'The file could not be read. Check that it still exists and try again.';
+          : t('The file could not be read. Check that it still exists and try again.');
       setMessage({ kind: 'problem', text });
     }
   }
@@ -70,14 +74,25 @@ export function App() {
     if (!project) return;
     try {
       const name = await save(project);
-      setMessage({ kind: 'info', text: `“${name}” is in your download folder.` });
+      setMessage({ kind: 'info', text: t('“{name}” is in your download folder.', { name }) });
     } catch {
       setMessage({
         kind: 'problem',
-        text: 'The file could not be created. Your project is unchanged. Please try again.',
+        text: t('The file could not be created. Your project is unchanged. Please try again.'),
       });
     }
   }
+
+  const languageButton = (
+    <LanguageButton
+      language={language}
+      onChange={(next) => {
+        // An open message would stay in the old language.
+        setMessage(null);
+        setLanguage(next);
+      }}
+    />
+  );
 
   // Messages and dialogs that are the same with and without a project.
   const overlays = (
@@ -99,13 +114,14 @@ export function App() {
     return (
       <>
         {controls.loadProblem && (
-          <Notice message={{ kind: 'problem', text: controls.loadProblem }} />
+          <Notice message={{ kind: 'problem', text: t(controls.loadProblem) }} />
         )}
         {overlays}
         <StartScreen
           onStart={start}
           onFile={(file) => void readFile(file)}
           onAbout={() => setIsAboutOpen(true)}
+          languageButton={languageButton}
         />
       </>
     );
@@ -114,8 +130,8 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1 title={project.title}>{project.title || 'Project without a title'}</h1>
-        <nav aria-label="Views">
+        <h1 title={project.title}>{project.title || t('Project without a title')}</h1>
+        <nav aria-label={t('Views')}>
           {VIEWS.map((name) => (
             <button
               key={name}
@@ -123,41 +139,45 @@ export function App() {
               aria-current={view === name ? 'page' : undefined}
               onClick={() => setView(name)}
             >
-              {name}
+              {t(name)}
             </button>
           ))}
         </nav>
         <div className="actions">
           <button type="button" onClick={() => setIsStartingNew(true)}>
-            New
+            {t('New')}
           </button>
-          <OpenFileButton onFile={(file) => void readFile(file)}>Open</OpenFileButton>
+          <OpenFileButton onFile={(file) => void readFile(file)}>{t('Open')}</OpenFileButton>
           <button type="button" onClick={() => void download(downloadProjectFile)}>
-            Save project file
+            {t('Save project file')}
           </button>
           <button
             type="button"
             className="primary"
             onClick={() => void download(downloadExcelFile)}
           >
-            Export Excel
+            {t('Export Excel')}
           </button>
           <span className="separator" />
           <button type="button" onClick={undo} disabled={!controls.canUndo} title="Ctrl + Z">
-            Undo
+            {t('Undo')}
           </button>
           <button type="button" onClick={redo} disabled={!controls.canRedo} title="Ctrl + Y">
-            Redo
+            {t('Redo')}
           </button>
         </div>
       </header>
-      {controls.saveProblem && <Notice message={{ kind: 'problem', text: controls.saveProblem }} />}
+      {controls.saveProblem && (
+        <Notice message={{ kind: 'problem', text: t(controls.saveProblem) }} />
+      )}
       {overlays}
       {isStartingNew && (
         <ConfirmDialog
-          title="Start a new project?"
-          text="An empty project replaces your current one. Save a project file first if you still need it."
-          confirmLabel="Start new project"
+          title={t('Start a new project?')}
+          text={t(
+            'An empty project replaces your current one. Save a project file first if you still need it.',
+          )}
+          confirmLabel={t('Start new project')}
           onConfirm={() => start(createEmptyProject())}
           onClose={() => setIsStartingNew(false)}
         />
@@ -176,12 +196,15 @@ export function App() {
       )}
       <footer className="bottom">
         <p>
-          Saved automatically, but <strong>only in this browser</strong>. Your project file is the
-          real backup.
+          {t('Saved automatically, but')} <strong>{t('only in this browser')}</strong>.{' '}
+          {t('Your project file is the real backup.')}
         </p>
-        <button type="button" className="quiet" onClick={() => setIsAboutOpen(true)}>
-          About
-        </button>
+        <div>
+          {languageButton}
+          <button type="button" className="quiet" onClick={() => setIsAboutOpen(true)}>
+            {t('About')}
+          </button>
+        </div>
       </footer>
     </div>
   );

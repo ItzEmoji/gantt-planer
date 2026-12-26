@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { formatDate } from '../../domain/dates';
 import { addMilestone, removeMilestone, updateMilestone } from '../../domain/editDays';
+import { t, type Text } from '../../language/language';
 import { CommitInput } from '../CommitInput';
 import type { SettingsProps } from './SettingsView';
 
-const NAME_PROBLEM = 'Enter a name for the milestone.';
+const NAME_PROBLEM: Text = 'Enter a name for the milestone.';
 
 /** Important results and the days they follow. */
 export function MilestoneSettings({ project, change }: SettingsProps) {
@@ -18,7 +19,7 @@ export function MilestoneSettings({ project, change }: SettingsProps) {
 
   function add(event: FormEvent) {
     event.preventDefault();
-    setProblem(name.trim() === '' ? NAME_PROBLEM : null);
+    setProblem(name.trim() === '' ? t(NAME_PROBLEM) : null);
     if (name.trim() === '') return;
     change((current) => addMilestone(current, name, dayId));
     setName('');
@@ -32,27 +33,29 @@ export function MilestoneSettings({ project, change }: SettingsProps) {
 
   return (
     <section className="panel" aria-labelledby="milestones-heading">
-      <h2 id="milestones-heading">Milestones</h2>
-      <p className="hint">A milestone marks an important result, such as “Solution chosen”.</p>
+      <h2 id="milestones-heading">{t('Milestones')}</h2>
+      <p className="hint">
+        {t('A milestone marks an important result, such as “Solution chosen”.')}
+      </p>
       <ul className="rows">
         {project.milestones.map((milestone) => (
           <li key={milestone.id}>
             <CommitInput
-              label={`Name of the milestone ${milestone.name}`}
+              label={t('Name of the milestone {name}', { name: milestone.name })}
               hideLabel
               size={30}
               value={milestone.name}
               onCommit={(text) => {
                 const newName = text.trim();
-                if (newName === '') return NAME_PROBLEM;
+                if (newName === '') return t(NAME_PROBLEM);
                 change((current) => updateMilestone(current, milestone.id, { name: newName }));
                 return null;
               }}
             />
             <label>
-              after{' '}
+              {t('after')}{' '}
               <select
-                aria-label={`Day of the milestone ${milestone.name}`}
+                aria-label={t('Day of the milestone {name}', { name: milestone.name })}
                 value={milestone.afterDayId}
                 onChange={(event) => {
                   const afterDayId = event.target.value;
@@ -64,20 +67,20 @@ export function MilestoneSettings({ project, change }: SettingsProps) {
             </label>
             <button
               type="button"
-              aria-label={`Delete the milestone ${milestone.name}`}
+              aria-label={t('Delete the milestone {name}', { name: milestone.name })}
               onClick={() => change((current) => removeMilestone(current, milestone.id))}
             >
-              Delete
+              {t('Delete')}
             </button>
           </li>
         ))}
       </ul>
       {project.days.length === 0 ? (
-        <p>Add a working day first. A milestone always follows a day.</p>
+        <p>{t('Add a working day first. A milestone always follows a day.')}</p>
       ) : (
         <form className="add-form" onSubmit={add} noValidate>
           <label className="field">
-            New milestone
+            {t('New milestone')}
             <input
               size={30}
               value={name}
@@ -87,12 +90,12 @@ export function MilestoneSettings({ project, change }: SettingsProps) {
             />
           </label>
           <label className="field">
-            After
+            {t('After')}
             <select value={dayId} onChange={(event) => setChosenDayId(event.target.value)}>
               {dayOptions}
             </select>
           </label>
-          <button type="submit">Add milestone</button>
+          <button type="submit">{t('Add milestone')}</button>
         </form>
       )}
       {problem && (

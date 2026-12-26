@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addActivity, updateActivity, type ActivityDetails } from '../domain/editActivities';
 import type { Activity, PhaseId, Project } from '../domain/types';
+import { t } from '../language/language';
 import { ActivityDialog } from './ActivityDialog';
 import { GanttChart } from './gantt/GanttChart';
 import { TotalsBar } from './TotalsBar';
@@ -35,9 +36,9 @@ export function ScheduleView({ project, change, onOpenSettings, onOpenSummary }:
       <TotalsBar project={project} onOpenSummary={onOpenSummary} />
       {project.days.length === 0 && (
         <p className="empty">
-          There are no working days yet, so no lessons can be marked.{' '}
+          {t('There are no working days yet, so no lessons can be marked.')}{' '}
           <button type="button" onClick={onOpenSettings}>
-            Add working days
+            {t('Add working days')}
           </button>
         </p>
       )}

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { ActivityDetails } from '../domain/editActivities';
 import { nextLabel, PHASES } from '../domain/phases';
 import { EVERYONE, type Activity, type PhaseId, type Project } from '../domain/types';
+import { t } from '../language/language';
 import { Dialog } from './Dialog';
 
 interface Props {
@@ -28,7 +29,7 @@ export function ActivityDialog({ project, activity, initialPhase, onSave, onClos
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (name.trim() === '') {
-      setProblem('Enter a name for the activity.');
+      setProblem(t('Enter a name for the activity.'));
       return;
     }
     onSave({
@@ -47,10 +48,10 @@ export function ActivityDialog({ project, activity, initialPhase, onSave, onClos
   }
 
   return (
-    <Dialog title={activity ? 'Edit activity' : 'Add activity'} onClose={onClose}>
+    <Dialog title={activity ? t('Edit activity') : t('Add activity')} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate>
         <label className="field">
-          Name
+          {t('Name')}
           <input
             autoFocus
             value={name}
@@ -66,24 +67,24 @@ export function ActivityDialog({ project, activity, initialPhase, onSave, onClos
         )}
         <div className="field-row">
           <label className="field">
-            Phase
+            {t('Phase')}
             <select value={phase} onChange={(event) => setPhase(event.target.value as PhaseId)}>
               {PHASES.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name}
+                  {t(item.name)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field">
-            ID
+            {t('ID')}
             <input size={6} value={label} onChange={(event) => setOwnLabel(event.target.value)} />
           </label>
           <label className="field">
-            Responsible
+            {t('Responsible')}
             <select value={responsible} onChange={(event) => setResponsible(event.target.value)}>
-              <option value="">Nobody</option>
-              <option value={EVERYONE}>Everyone</option>
+              <option value="">{t('Nobody')}</option>
+              <option value={EVERYONE}>{t('Everyone')}</option>
               {project.people.map((person) => (
                 <option key={person.id} value={person.id}>
                   {person.name}
@@ -93,12 +94,14 @@ export function ActivityDialog({ project, activity, initialPhase, onSave, onClos
           </label>
         </div>
         <fieldset>
-          <legend>Contributors</legend>
+          <legend>{t('Contributors')}</legend>
           {project.people.length === 0 && (
-            <p className="hint">Nobody is in the team yet. Add people in the settings.</p>
+            <p className="hint">{t('Nobody is in the team yet. Add people in the settings.')}</p>
           )}
           {responsible === EVERYONE && project.people.length > 0 && (
-            <p className="hint">Everyone already takes part, so contributors are optional.</p>
+            <p className="hint">
+              {t('Everyone already takes part, so contributors are optional.')}
+            </p>
           )}
           {project.people.map((person) => (
             <label key={person.id} className="check">
@@ -113,10 +116,10 @@ export function ActivityDialog({ project, activity, initialPhase, onSave, onClos
         </fieldset>
         <div className="buttons">
           <button type="button" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="submit" className="primary">
-            {activity ? 'Save changes' : 'Add activity'}
+            {activity ? t('Save changes') : t('Add activity')}
           </button>
         </div>
       </form>
