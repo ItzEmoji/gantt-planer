@@ -28,8 +28,9 @@ export function SummaryView({ project }: { project: Project }) {
   const total = totalHours(project);
   const left = reserve(project);
   const available = availableHours(project);
+  // The page can be focused, so that the arrow keys can scroll it.
   return (
-    <main className="content summary">
+    <main className="content summary" tabIndex={0}>
       <section className="panel" aria-labelledby="overview-heading">
         <h2 id="overview-heading">Overview</h2>
         <table className="numbers">
