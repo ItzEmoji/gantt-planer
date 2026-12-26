@@ -827,3 +827,27 @@ legend {
   margin: 0.2rem 0 0;
   padding-left: 1.3rem;
 }
+
+/* ------------------------------------------------------------ import preview */
+
+dialog h3 {
+  margin: 1rem 0 0.2rem;
+  font-size: 1rem;
+}
+
+dialog .hint {
+  margin: 0.75rem 0;
+}
+
+.notes {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.actions .separator {
+  width: 1px;
+  margin: 0.2rem 0.3rem;
+  background: var(--line);
+}
