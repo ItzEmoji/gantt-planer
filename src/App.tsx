@@ -5,6 +5,7 @@ import { downloadExcelFile, downloadProjectFile } from './files/download';
 import { FileError } from './files/fileError';
 import { openFile, type OpenedFile } from './files/openFile';
 import { useProject } from './state/useProject';
+import { AboutDialog } from './ui/AboutDialog';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { ImportPreview } from './ui/ImportPreview';
 import { Notice, type Message } from './ui/Notice';
@@ -26,6 +27,7 @@ export function App() {
   /** A file that was read and waits for the confirmation of the user. */
   const [opened, setOpened] = useState<OpenedFile | null>(null);
   const [isStartingNew, setIsStartingNew] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -77,9 +79,11 @@ export function App() {
     }
   }
 
-  const fileFeedback = (
+  // Messages and dialogs that are the same with and without a project.
+  const overlays = (
     <>
       {message && <Notice message={message} onClose={() => setMessage(null)} />}
+      {isAboutOpen && <AboutDialog onClose={() => setIsAboutOpen(false)} />}
       {opened && (
         <ImportPreview
           file={opened}
@@ -97,8 +101,12 @@ export function App() {
         {controls.loadProblem && (
           <Notice message={{ kind: 'problem', text: controls.loadProblem }} />
         )}
-        {fileFeedback}
-        <StartScreen onStart={start} onFile={(file) => void readFile(file)} />
+        {overlays}
+        <StartScreen
+          onStart={start}
+          onFile={(file) => void readFile(file)}
+          onAbout={() => setIsAboutOpen(true)}
+        />
       </>
     );
   }
@@ -144,7 +152,7 @@ export function App() {
         </div>
       </header>
       {controls.saveProblem && <Notice message={{ kind: 'problem', text: controls.saveProblem }} />}
-      {fileFeedback}
+      {overlays}
       {isStartingNew && (
         <ConfirmDialog
           title="Start a new project?"
@@ -171,6 +179,9 @@ export function App() {
           Saved automatically, but <strong>only in this browser</strong>. Your project file is the
           real backup.
         </p>
+        <button type="button" className="quiet" onClick={() => setIsAboutOpen(true)}>
+          About
+        </button>
       </footer>
     </div>
   );
