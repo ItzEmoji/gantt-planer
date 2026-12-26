@@ -1,6 +1,7 @@
 import type { Project } from '../../domain/types';
 import { DaysSettings } from './DaysSettings';
 import { GeneralSettings } from './GeneralSettings';
+import { MilestoneSettings } from './MilestoneSettings';
 import { PeopleSettings } from './PeopleSettings';
 
 /** What every part of the settings needs. */
@@ -16,6 +17,7 @@ export function SettingsView(props: SettingsProps) {
       <div>
         <GeneralSettings {...props} />
         <PeopleSettings {...props} />
+        <MilestoneSettings {...props} />
       </div>
       <DaysSettings {...props} />
     </main>
