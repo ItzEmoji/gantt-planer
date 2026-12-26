@@ -857,6 +857,12 @@ dialog .hint {
   width: 3.6rem;
 }
 
+.activity .warning-sign {
+  padding: 0 0.2rem;
+  background: var(--input);
+  border-radius: 3px;
+}
+
 .lessons > button {
   padding: 0.35rem 0.5rem;
   font-weight: 600;

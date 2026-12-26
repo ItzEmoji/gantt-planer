@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const hours = (page: Page, row: string) =>
+/** The hours in the planned row of an activity, found by the button with its name. */
+const hours = (page: Page, name: string) =>
   page
-    .getByRole('row', { name: new RegExp(row) })
-    .first()
+    .getByRole('row')
+    .filter({ has: page.getByRole('button', { name, exact: true }) })
     .getByRole('rowheader')
     .last();
 
