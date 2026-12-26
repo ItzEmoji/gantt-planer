@@ -19,7 +19,10 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test",
+    "deploy": "bun run check && bun run build && wrangler deploy",
+    "preview:cloudflare": "bun run build && wrangler dev"
   },
   "dependencies": {
     "react": "^19.3.1",
