@@ -13,8 +13,10 @@ Checked in December 2026:
 
 - **Maintenance:** the project is inactive. The last stable release is from
   October 2023.
-- **Security:** there is no known vulnerability in ExcelJS itself. Two of its
-  dependencies (`uuid` and `tmp`) have known problems.
+- **Security:** there is no known vulnerability in ExcelJS itself, but `bun audit`
+  reports two in packages it depends on. `unzipper` can write files outside a chosen
+  folder, and `uuid` can write past the end of a buffer. Neither can happen here: the
+  application never unpacks files to a disk and never passes a buffer to `uuid`.
 - **Alternatives:** several forks exist, but they are only a few months old or
   have very few users. Writing the file format by hand would be hard to explain
   and to test.
