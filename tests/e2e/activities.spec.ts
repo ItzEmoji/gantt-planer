@@ -37,3 +37,18 @@ test('escape closes the form without a change', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
+
+test('activities can be moved, duplicated and deleted, and undo restores them', async ({
+  page,
+}) => {
+  const names = page.locator('.activity .name');
+  await page.getByRole('button', { name: 'Move down: Read the assignment' }).click();
+  await expect(names.nth(1)).toHaveText('Read the assignment');
+  await page.getByRole('button', { name: 'Duplicate: Read the assignment' }).click();
+  await expect(names.nth(2)).toHaveText('Read the assignment (copy)');
+  await page.getByRole('button', { name: 'Delete: Collect the requirements' }).click();
+  await expect(names.nth(0)).toHaveText('Read the assignment');
+  for (let step = 0; step < 3; step += 1) await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(names.nth(0)).toHaveText('Read the assignment');
+  await expect(names.nth(1)).toHaveText('Collect the requirements');
+});

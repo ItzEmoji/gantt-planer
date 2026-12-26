@@ -8,7 +8,14 @@ import {
 } from 'react';
 import { formatHours, hoursPerPerson, phaseHours } from '../../domain/calculations';
 import { formatDate, isoWeek } from '../../domain/dates';
-import { activitiesOf, setLessons, type Lane } from '../../domain/editActivities';
+import {
+  activitiesOf,
+  duplicateActivity,
+  moveActivity,
+  removeActivity,
+  setLessons,
+  type Lane,
+} from '../../domain/editActivities';
 import { PHASES } from '../../domain/phases';
 import { EVERYONE, type Activity, type PhaseId, type Project } from '../../domain/types';
 import { barShape, buildTimeline, type Segment, type TimelineLesson } from './timeline';
@@ -219,7 +226,12 @@ export function GanttChart({ project, change, onAdd, onEdit }: Props) {
                       <tr key={activity.id + lane.id} className={lane.id}>
                         {laneIndex === 0 && (
                           <th scope="rowgroup" rowSpan={2} className="activity-column">
-                            <ActivityCell project={project} activity={activity} onEdit={onEdit} />
+                            <ActivityCell
+                              project={project}
+                              activity={activity}
+                              change={change}
+                              onEdit={onEdit}
+                            />
                           </th>
                         )}
                         <th scope="row" className="lane-column">
@@ -309,13 +321,41 @@ function TimelineHeader({ timeline }: { timeline: Segment[] }) {
 interface ActivityCellProps {
   project: Project;
   activity: Activity;
+  change: Props['change'];
   onEdit: Props['onEdit'];
 }
 
 /** Visible ID, name and people of an activity, with buttons to change it. */
-function ActivityCell({ project, activity, onEdit }: ActivityCellProps) {
+function ActivityCell({ project, activity, change, onEdit }: ActivityCellProps) {
   const people = describePeople(project, activity);
   const name = activity.name || 'Activity without a name';
+  const siblings = activitiesOf(project, activity.phase);
+  const tools = [
+    {
+      symbol: '↑',
+      label: 'Move up',
+      disabled: siblings[0] === activity,
+      edit: (current: Project) => moveActivity(current, activity.id, -1),
+    },
+    {
+      symbol: '↓',
+      label: 'Move down',
+      disabled: siblings.at(-1) === activity,
+      edit: (current: Project) => moveActivity(current, activity.id, 1),
+    },
+    {
+      symbol: '⧉',
+      label: 'Duplicate',
+      disabled: false,
+      edit: (current: Project) => duplicateActivity(current, activity.id),
+    },
+    {
+      symbol: '✕',
+      label: 'Delete',
+      disabled: false,
+      edit: (current: Project) => removeActivity(current, activity.id),
+    },
+  ];
   return (
     <div className="activity">
       <span className="label">{activity.label}</span>
@@ -330,6 +370,20 @@ function ActivityCell({ project, activity, onEdit }: ActivityCellProps) {
       <div className="second-line">
         <span className="people" title={people}>
           {people}
+        </span>
+        <span className="tools">
+          {tools.map((tool) => (
+            <button
+              key={tool.label}
+              type="button"
+              title={tool.label}
+              aria-label={`${tool.label}: ${name}`}
+              disabled={tool.disabled}
+              onClick={() => change(tool.edit)}
+            >
+              {tool.symbol}
+            </button>
+          ))}
         </span>
       </div>
     </div>
