@@ -1,5 +1,7 @@
 import ExcelJS, { type Worksheet } from 'exceljs';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { totalHours } from '../domain/calculations';
+import { createDemoProject } from '../domain/demo';
 import { createEmptyProject } from '../domain/project';
 import { testActivity, testProject } from '../domain/testing';
 import { EVERYONE, type Project } from '../domain/types';
@@ -12,6 +14,14 @@ async function exportAndRead(project: Project): Promise<Worksheet> {
   const sheet = workbook.getWorksheet('Schedule');
   if (!sheet) throw new Error('The sheet is missing.');
   return sheet;
+}
+
+/** Finds the first row with a text in column A. */
+function rowOf(sheet: Worksheet, text: string): number {
+  for (let row = 1; row <= sheet.rowCount; row += 1) {
+    if (sheet.getCell(row, 1).value === text) return row;
+  }
+  throw new Error(`"${text}" is missing.`);
 }
 
 const project = testProject([
@@ -49,7 +59,7 @@ describe('the exported schedule', () => {
       'Difference',
     ]);
     expect(sheet.getCell('H2').value).toBe(0.75);
-    expect(sheet.getCell('J2').value).toBe(2);
+    expect(sheet.getCell('J2').result).toBe(2);
   });
 
   test('contains real dates and times across the new year', () => {
@@ -88,6 +98,15 @@ describe('the exported schedule', () => {
     expect(sheet.getCell('F7').result).toBe(2);
     expect(sheet.getCell('I8').result).toBe(2.25);
     expect(sheet.getCell('J8').value).toMatchObject({ formula: 'I8-H7', result: 0.75 });
+  });
+
+  test('has totals per phase, person and day', () => {
+    const results = (row: number) => [8, 9, 10].map((column) => sheet.getCell(row, column).result);
+    expect(results(rowOf(sheet, 'Total team hours'))).toEqual([5.25, 4.5, -0.75]);
+    expect(results(rowOf(sheet, 'Noah'))).toEqual([2.25, 2.25, 0]);
+    expect(results(rowOf(sheet, 'Unassigned'))).toEqual([0.75, 0, -0.75]);
+    expect(sheet.getCell(rowOf(sheet, 'Planned team hours'), 11).result).toBe(3);
+    expect(sheet.getCell(rowOf(sheet, 'Reserve (available − planned)'), 8).result).toBe(3.75);
   });
 
   test('colours lessons through conditional formatting', () => {
@@ -132,4 +151,10 @@ test('an empty project gives a valid file', async () => {
   const sheet = await exportAndRead(createEmptyProject('Empty'));
   expect(sheet.getCell('A1').value).toBe('Empty');
   expect(sheet.getCell('J2').value).toBe(0);
+});
+
+test('the total of the demo project matches the application', async () => {
+  const demo = createDemoProject();
+  const sheet = await exportAndRead(demo);
+  expect(sheet.getCell(rowOf(sheet, 'Total team hours'), 8).result).toBe(totalHours(demo).planned);
 });

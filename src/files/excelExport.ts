@@ -1,5 +1,18 @@
 import ExcelJS, { type Cell, type CellValue, type Worksheet } from 'exceljs';
-import { difference, headcount, hoursPerPerson } from '../domain/calculations';
+import {
+  availableHours,
+  availableOnDay,
+  dayHours,
+  difference,
+  headcount,
+  hoursPerPerson,
+  personHours,
+  phaseHours,
+  reserve,
+  totalHours,
+  unassignedHours,
+  type Hours,
+} from '../domain/calculations';
 import { isoWeek } from '../domain/dates';
 import { PHASES } from '../domain/phases';
 import { allLessons } from '../domain/project';
@@ -63,6 +76,7 @@ function buildWorkbook(project: Project): ExcelJS.Workbook {
   writeHeader(context);
   writeActivities(context);
   writeChartFormatting(context);
+  writeTotals(context);
   setUpPage(context);
   return workbook;
 }
@@ -343,6 +357,243 @@ function addPlanColours(
       rule(isRed, COLOURS.overPlan, priority),
       rule(`NOT(${isRed})`, COLOURS.withinPlan, priority + 1),
     ],
+  });
+}
+
+// ---------------------------------------------------------------- totals and legend
+
+function writeTotals(context: Context) {
+  const { project, sheet, lastActivityRow } = context;
+  /** The part of a column that belongs to the activities. */
+  const range = (column: string) => `$${column}$${firstActivityRow}:$${column}$${lastActivityRow}`;
+
+  let row = lastActivityRow + 2;
+  row = writeDayTotals(context, row, range) + 1;
+
+  writeSectionHeading(sheet, row, 'Totals per phase');
+  const firstPhaseRow = row + 1;
+  PHASES.forEach((phase, index) => {
+    const phaseRow = firstPhaseRow + index;
+    const team = (hours: string) =>
+      `SUMPRODUCT(--(${range('A')}=$A${phaseRow}),${range('F')},${range(hours)})`;
+    writeTotalRow(sheet, phaseRow, phase.name, phaseHours(project, phase.id), team);
+  });
+  row = firstPhaseRow + PHASES.length;
+  const lastPhaseRow = row - 1;
+  writeTotalRow(
+    sheet,
+    row,
+    'Total team hours',
+    totalHours(project),
+    (hours) => `SUM(${hours}${firstPhaseRow}:${hours}${lastPhaseRow})`,
+  );
+  for (const column of [1, 8, 9, 10]) sheet.getCell(row, column).font = { bold: true };
+  row += 2;
+
+  writeSectionHeading(sheet, row, 'Totals per person');
+  row += 1;
+  const firstPersonRow = row;
+  for (const person of project.people) {
+    const name = `$A${row}`;
+    const isInvolved =
+      `(${range('D')}="Everyone")+(${range('D')}=${name})+` + isInList(name, range('E'));
+    writeTotalRow(
+      sheet,
+      row,
+      person.name,
+      personHours(project, person.id),
+      (hours) => `SUMPRODUCT(--((${isInvolved})>0),${range(hours)})`,
+    );
+    row += 1;
+  }
+  if (project.people.length > 0) {
+    // Counting the names keeps the team size right when a person is added in Excel.
+    sheet.getCell(parameterRow, 10).value = formula(
+      `COUNTA($A$${firstPersonRow}:$A$${row - 1})`,
+      project.people.length,
+    );
+  }
+  writeTotalRow(
+    sheet,
+    row,
+    'Unassigned',
+    unassignedHours(project),
+    (hours) =>
+      `SUMPRODUCT(--(${range('D')}=""),--(${range('E')}=""),${range('F')},${range(hours)})`,
+  );
+  row += 2;
+
+  row = writeMilestoneList(context, row);
+  writeLegend(sheet, row);
+}
+
+function writeSectionHeading(sheet: Worksheet, row: number, title: string) {
+  const texts: Record<number, string> = {
+    1: title,
+    8: 'Planned h',
+    9: 'Actual h',
+    10: 'Difference',
+  };
+  sheet.mergeCells(row, 1, row, 7);
+  for (const column of [1, 8, 9, 10]) {
+    writeHeading(sheet.getCell(row, column), texts[column] ?? '');
+  }
+  sheet.getCell(row, 1).alignment = { horizontal: 'left' };
+}
+
+/** Writes a label with planned hours, actual hours and their difference. */
+function writeTotalRow(
+  sheet: Worksheet,
+  row: number,
+  label: string,
+  hours: Hours,
+  toFormula: (hoursColumn: 'H' | 'I') => string,
+) {
+  sheet.mergeCells(row, 1, row, 7);
+  sheet.getCell(row, 1).value = label;
+  sheet.getCell(row, 8).value = formula(toFormula('H'), hours.planned);
+  sheet.getCell(row, 9).value = formula(toFormula('I'), hours.actual);
+  sheet.getCell(row, 10).value = formula(`I${row}-H${row}`, difference(hours));
+  for (const column of [1, 8, 9, 10]) addBorder(sheet.getCell(row, column));
+  for (const column of [8, 9, 10]) {
+    const cell = sheet.getCell(row, column);
+    cell.numFmt = column === 10 ? DIFFERENCE_FORMAT : HOURS_FORMAT;
+    cell.alignment = { horizontal: 'center' };
+  }
+  addPlanColours(sheet, `J${row}`, 'above', row * 10);
+}
+
+/** Writes the hours of every day below the chart and returns the next free row. */
+function writeDayTotals(
+  { project, sheet, days, lastColumn, lastActivityRow }: Context,
+  startRow: number,
+  range: (column: string) => string,
+): number {
+  writeSectionHeading(sheet, startRow, 'Totals per day');
+  const plannedRow = startRow + 1;
+  const actualRow = startRow + 2;
+  const availableRow = startRow + 3;
+  const plannedReserveRow = startRow + 4;
+  const actualReserveRow = startRow + 5;
+  const labels = [
+    'Planned team hours',
+    'Actual team hours',
+    'Available time',
+    'Reserve (available − planned)',
+    'Reserve (available − actual)',
+  ];
+  labels.forEach((label, index) => {
+    const row = plannedRow + index;
+    sheet.mergeCells(row, 1, row, 7);
+    sheet.getCell(row, 1).value = label;
+    addBorder(sheet.getCell(row, 1));
+  });
+
+  const write = (row: number, column: number, text: string, result: number, span = 1) => {
+    if (span > 1) sheet.mergeCells(row, column, row, column + span - 1);
+    const cell = sheet.getCell(row, column);
+    cell.value = formula(text, result);
+    cell.numFmt = HOURS_FORMAT;
+    cell.alignment = { horizontal: 'center' };
+    addBorder(cell);
+  };
+
+  // Totals of the whole project in the columns for planned and actual hours.
+  const total = totalHours(project);
+  const left = reserve(project);
+  const lessons = `COUNT($K$${timeRow}:$${columnName(lastColumn)}$${timeRow})`;
+  const available = `${lessons}*${HOURS_PER_LESSON}*${TEAM_SIZE}`;
+  write(plannedRow, 8, `SUMPRODUCT(${range('F')},${range('H')})`, total.planned);
+  write(actualRow, 9, `SUMPRODUCT(${range('F')},${range('I')})`, total.actual);
+  write(availableRow, 8, available, availableHours(project));
+  write(availableRow, 9, available, availableHours(project));
+  write(plannedReserveRow, 8, `H${availableRow}-H${plannedRow}`, left.planned);
+  write(actualReserveRow, 9, `I${availableRow}-I${actualRow}`, left.actual);
+
+  for (const { day, first, last } of days) {
+    const from = columnName(first);
+    const to = columnName(last);
+    const span = last - first + 1;
+    const hours = dayHours(project, day);
+    const availableToday = availableOnDay(project, day);
+    const marked = (marker: string) =>
+      `SUMPRODUCT((${from}$${firstActivityRow}:${to}$${lastActivityRow}="x")` +
+      `*(${range('G')}="${marker}")*${range('F')})*${HOURS_PER_LESSON}`;
+    write(plannedRow, first, marked('Planned'), hours.planned, span);
+    write(actualRow, first, marked('Actual'), hours.actual, span);
+    write(
+      availableRow,
+      first,
+      `COUNT(${from}$${timeRow}:${to}$${timeRow})*${HOURS_PER_LESSON}*${TEAM_SIZE}`,
+      availableToday,
+      span,
+    );
+    const rest = (row: number) => `${from}${availableRow}-${from}${row}`;
+    write(plannedReserveRow, first, rest(plannedRow), availableToday - hours.planned, span);
+    write(actualReserveRow, first, rest(actualRow), availableToday - hours.actual, span);
+  }
+  addPlanColours(
+    sheet,
+    `H${plannedReserveRow}:${columnName(lastColumn)}${actualReserveRow}`,
+    'below',
+    5,
+  );
+  return actualReserveRow + 1;
+}
+
+function writeMilestoneList({ sheet, days, milestones }: Context, startRow: number): number {
+  if (milestones.length === 0) return startRow;
+  sheet.mergeCells(startRow, 1, startRow, 7);
+  sheet.mergeCells(startRow, 8, startRow, 10);
+  writeHeading(sheet.getCell(startRow, 1), 'Milestones');
+  sheet.getCell(startRow, 1).alignment = { horizontal: 'left' };
+  writeHeading(sheet.getCell(startRow, 8), 'After');
+  milestones.forEach(({ milestone, code, column }, index) => {
+    const row = startRow + 1 + index;
+    sheet.mergeCells(row, 2, row, 7);
+    sheet.mergeCells(row, 8, row, 10);
+    const codeCell = sheet.getCell(row, 1);
+    codeCell.value = code;
+    codeCell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    fill(codeCell, COLOURS.milestone);
+    sheet.getCell(row, 2).value = milestone.name;
+    const day = days.filter((item) => item.last < column).at(-1);
+    const date = sheet.getCell(row, 8);
+    if (day) {
+      const source = `${columnName(day.first)}$${dateRow}`;
+      date.value = formula(source, toExcelDate(day.day.date));
+    }
+    date.numFmt = DATE_FORMAT;
+    date.alignment = { horizontal: 'center' };
+    for (const cellColumn of [1, 2, 8]) addBorder(sheet.getCell(row, cellColumn));
+  });
+  return startRow + milestones.length + 2;
+}
+
+function writeLegend(sheet: Worksheet, startRow: number) {
+  sheet.mergeCells(startRow, 1, startRow, 7);
+  writeHeading(sheet.getCell(startRow, 1), 'Legend');
+  sheet.getCell(startRow, 1).alignment = { horizontal: 'left' };
+  const entries: [sample: string, colour: string, text: string][] = [
+    ['x', COLOURS.planned, 'Planned lesson'],
+    ['x', COLOURS.actual, 'Lesson in which the work was done'],
+    ['M', COLOURS.milestone, 'Milestone'],
+    ['', COLOURS.input, 'Value that can be changed'],
+    ['', COLOURS.withinPlan, 'Within the plan or the available time'],
+    ['', COLOURS.overPlan, 'Over the plan or the available time'],
+  ];
+  entries.forEach(([sample, colour, text], index) => {
+    const row = startRow + 1 + index;
+    const sampleCell = sheet.getCell(row, 1);
+    sampleCell.value = sample || null;
+    sampleCell.alignment = { horizontal: 'center' };
+    fill(sampleCell, colour);
+    addBorder(sampleCell);
+    if (colour === COLOURS.actual || colour === COLOURS.milestone) {
+      sampleCell.font = { color: { argb: 'FFFFFFFF' } };
+    }
+    sheet.mergeCells(row, 2, row, 7);
+    sheet.getCell(row, 2).value = text;
   });
 }
 
