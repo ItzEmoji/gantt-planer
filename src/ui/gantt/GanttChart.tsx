@@ -1,4 +1,11 @@
-import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react';
+import {
+  Fragment,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react';
 import { formatHours, hoursPerPerson, phaseHours } from '../../domain/calculations';
 import { formatDate, isoWeek } from '../../domain/dates';
 import { activitiesOf, setLessons, type Lane } from '../../domain/editActivities';
@@ -33,11 +40,14 @@ interface Drag {
 /** The main view: activities on the left, their lessons on a time axis. */
 export function GanttChart({ project, change }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [active, setActive] = useState<Position>({ row: 0, lesson: 0 });
+  const table = useRef<HTMLTableElement>(null);
 
   const timeline = buildTimeline(project);
   const lessons = timeline.flatMap((segment) => (segment.kind === 'day' ? segment.lessons : []));
   const activities = PHASES.flatMap((phase) => activitiesOf(project, phase.id));
-  const bodyRows = PHASES.length + activities.length * 2;
+  const rowCount = activities.length * 2;
+  const bodyRows = PHASES.length + rowCount;
 
   function marksOf(row: number): string[] {
     const lane = LANES[row % 2]?.id ?? 'planned';
@@ -63,6 +73,7 @@ export function GanttChart({ project, change }: Props) {
     if (!position || event.button !== 0) return;
     // Without this, dragging would select the text of the page.
     event.preventDefault();
+    focusCell(position);
     event.currentTarget.setPointerCapture(event.pointerId);
     const marked = !isMarked(position);
     setDrag({ row: position.row, from: position.lesson, to: position.lesson, marked });
@@ -101,9 +112,49 @@ export function GanttChart({ project, change }: Props) {
     return marks;
   }
 
+  function focusCell(position: Position) {
+    setActive(position);
+    const selector = `[data-row="${position.row}"][data-lesson="${position.lesson}"]`;
+    table.current?.querySelector<HTMLElement>(selector)?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    const position = positionOf(event.target);
+    if (!position || event.ctrlKey || event.metaKey || event.altKey) return;
+    const { row, lesson } = position;
+    const targets: Record<string, Position> = {
+      ArrowLeft: { row, lesson: Math.max(0, lesson - 1) },
+      ArrowRight: { row, lesson: Math.min(lessons.length - 1, lesson + 1) },
+      ArrowUp: { row: Math.max(0, row - 1), lesson },
+      ArrowDown: { row: Math.min(rowCount - 1, row + 1), lesson },
+      Home: { row, lesson: 0 },
+      End: { row, lesson: lessons.length - 1 },
+    };
+    const target = targets[event.key];
+    if (event.key === ' ') {
+      mark(row, lesson, lesson, !isMarked(position));
+    } else if (target) {
+      // With Shift, the neighbour gets the same state, like dragging does.
+      if (event.shiftKey && target.row === row)
+        mark(row, lesson, target.lesson, isMarked(position));
+      focusCell(target);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  // Deleted rows or lessons must not leave the chart without a cell for the Tab key.
+  const tabStop = {
+    row: Math.min(active.row, rowCount - 1),
+    lesson: Math.min(active.lesson, lessons.length - 1),
+  };
+
   return (
     <div className="gantt">
       <table
+        ref={table}
+        onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -168,6 +219,7 @@ export function GanttChart({ project, change }: Props) {
                           name={`${activity.label} ${activity.name}, ${lane.name.toLowerCase()}`}
                           row={row}
                           marks={visibleMarks(row)}
+                          tabStop={tabStop.row === row ? tabStop.lesson : null}
                         />
                       </tr>
                     );
@@ -279,6 +331,8 @@ interface LaneProps {
   name: string;
   row: number;
   marks: ReadonlySet<string>;
+  /** The lesson that the Tab key reaches, if it is in this row. */
+  tabStop: number | null;
 }
 
 /** The lesson cells of one row. */
@@ -299,6 +353,7 @@ function LaneCells(props: LaneProps) {
             data-lesson={lesson.index}
             aria-selected={shape !== null}
             aria-label={`${name}, ${formatDate(lesson.day.date)}, ${lesson.start}`}
+            tabIndex={props.tabStop === lesson.index ? 0 : -1}
           >
             {shape && <div className={classes.join(' ').trim()} />}
           </td>

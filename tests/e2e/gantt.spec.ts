@@ -34,3 +34,15 @@ test('dragging marks several lessons in one step', async ({ page }) => {
   await page.keyboard.press('Control+z');
   await expect(hours(page, 'Write the manual')).toContainText('2.25 h');
 });
+
+test('the keyboard moves between lessons and marks them', async ({ page }) => {
+  await cell(page, '13:55').focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(cell(page, '14:45')).toBeFocused();
+  await expect(cell(page, '14:45')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Space');
+  await expect(cell(page, '13:55')).toHaveAttribute('aria-selected', 'false');
+  await expect(hours(page, 'Write the manual')).toContainText('3 h');
+});
