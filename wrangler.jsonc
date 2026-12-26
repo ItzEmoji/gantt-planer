@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // This name becomes part of the public address: <name>.<your-subdomain>.workers.dev
+  "name": "iperka-schedule-planner",
+  // Fixes the behaviour of the Cloudflare platform to this date.
+  "compatibility_date": "2026-12-21",
+  // There is no Worker script. Cloudflare only serves the files that Vite built.
+  "assets": {
+    "directory": "./dist",
+  },
+}
