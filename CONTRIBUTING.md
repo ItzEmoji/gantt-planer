@@ -74,6 +74,10 @@ bun run test:e2e
 
 Update the documentation in the same branch as the change it describes.
 
+If you add or update a package that becomes part of the application, check that its
+licence is compatible with the GPL version 3 and add its text to
+`public/THIRD-PARTY-LICENSES.txt`. A test reminds you if you forget it.
+
 ## 5. Open a pull request
 
 The title follows Conventional Commits. The description says what changed, why, and

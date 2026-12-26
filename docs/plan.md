@@ -11,7 +11,8 @@ signed commit.
 - The reference workbook `reference/Zeitplan_IPERKA.xlsx` was not available when
   this plan was written. The Excel layout therefore follows the description in
   the assignment. One test checks the real workbook as soon as it is present.
-- LibreOffice is not installed on the development computer.
+- LibreOffice is not installed on the development computer. Microsoft Excel is used
+  instead, see [decision 8](decisions.md).
 
 ## Subtasks
 
@@ -40,5 +41,7 @@ signed commit.
 | 21  | `fix/visual-review`           | corrections found by looking at screenshots                                          |
 | 22  | `docs/user-documentation`     | user guide; architecture; README; final check of every page                          |
 
-The Excel files are built before the interface because they carry the greatest
+All subtasks are finished. The visual review also added warning signs to the chart.
+
+The Excel files were built before the interface because they carried the greatest
 technical risk.

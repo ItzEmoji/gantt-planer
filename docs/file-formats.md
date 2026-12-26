@@ -3,6 +3,8 @@
 The application uses two kinds of files. The **project file** is the backup and
 contains everything. The **Excel file** is the schedule that you hand in.
 
+The content decides how a file is opened, not its name. Files above 10 MB are refused.
+
 ## Project file (`.iperka.json`)
 
 The file contains text in the JSON format, a common way to write down structured
