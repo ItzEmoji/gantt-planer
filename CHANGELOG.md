@@ -1,0 +1,55 @@
+# Changelog
+
+## [0.2.0](https://github.com/ItzEmoji/gantt-planer/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+
+### Features
+
+* **about:** show version, licence and source code ([8f8422f](https://github.com/ItzEmoji/gantt-planer/commit/8f8422ff1d2cbcab04e1a64fc474c9de801dc2ec))
+* **activities:** add and edit activities in a form ([93889a2](https://github.com/ItzEmoji/gantt-planer/commit/93889a2791a84113dc62e12e097caa81a4d26451))
+* **activities:** add, change, move and mark activities ([08c7341](https://github.com/ItzEmoji/gantt-planer/commit/08c7341df3dfc436af14a69dab8ab11f136d0cf2))
+* **activities:** move, duplicate and delete from the chart ([64bc8c3](https://github.com/ItzEmoji/gantt-planer/commit/64bc8c332ae1e65b88ce24c554d32a4cd079531e))
+* **app:** add the start screen and the main frame ([79b739c](https://github.com/ItzEmoji/gantt-planer/commit/79b739c23507d3b6312254bbbe206d47634ee4f3))
+* **app:** add the visual style and messages ([972754a](https://github.com/ItzEmoji/gantt-planer/commit/972754a0776bb3feb5af841cc77121117ab25024))
+* **app:** connect project, history and autosave ([0eabb86](https://github.com/ItzEmoji/gantt-planer/commit/0eabb86fe432a1b7c6f3faf29e4033e3a5ced059))
+* **autosave:** keep the project in the browser ([b0c419a](https://github.com/ItzEmoji/gantt-planer/commit/b0c419a491338a04d4c4d98293d8b2242dbccd74))
+* **dates:** calculate with calendar dates ([cac2b44](https://github.com/ItzEmoji/gantt-planer/commit/cac2b44aa43a87c63a11a6ea7c9669150b86a3bf))
+* **days:** change working days, lessons and milestones ([3a3d929](https://github.com/ItzEmoji/gantt-planer/commit/3a3d92954e0528100559ea629982ef9ae10d1ec7))
+* **demo:** add a demo project with invented people ([198cad7](https://github.com/ItzEmoji/gantt-planer/commit/198cad79e04ee5a43c6269520b6ebf93e7ee93d4))
+* **domain:** define the data model of a project ([00a65d2](https://github.com/ItzEmoji/gantt-planer/commit/00a65d25b1e142e7952fd6d68d8c3c86f962bd8f))
+* **excel:** add totals, milestones and a legend ([c1dbf1d](https://github.com/ItzEmoji/gantt-planer/commit/c1dbf1d9ed50be428792d525adc29839f341055a))
+* **excel:** export in the language of the interface ([eccb73f](https://github.com/ItzEmoji/gantt-planer/commit/eccb73f8567a0a6471b22468bcc5c50064d189fc))
+* **excel:** export the chart as an excel file ([01383c0](https://github.com/ItzEmoji/gantt-planer/commit/01383c09f3bc0667cb8608b444c004a11c7838a4))
+* **excel:** import schedules from excel ([0d37069](https://github.com/ItzEmoji/gantt-planer/commit/0d37069de85f325ed2242b2edf6b30e5e0f18ce7))
+* **excel:** recognise german and english labels ([b6c7e89](https://github.com/ItzEmoji/gantt-planer/commit/b6c7e89aa23549148ee2bc5eedc1228a113741c1))
+* **files:** open, save, export and import projects ([44ff4a8](https://github.com/ItzEmoji/gantt-planer/commit/44ff4a8cd3b656926b01ffd48e4978a586d602f7))
+* **files:** recognise files and prepare downloads ([c5cc199](https://github.com/ItzEmoji/gantt-planer/commit/c5cc199f3d49f37fe353afeea50bdac7fbf50291))
+* **gantt:** mark activities that have a warning ([1f1ed90](https://github.com/ItzEmoji/gantt-planer/commit/1f1ed90ef14b28194854300842e8548442283c11))
+* **gantt:** put days and milestones on a time axis ([147201e](https://github.com/ItzEmoji/gantt-planer/commit/147201e5109929b59c47e29b7ecc9f09cd41aead))
+* **gantt:** show the chart and mark lessons with the mouse ([a5aa663](https://github.com/ItzEmoji/gantt-planer/commit/a5aa663b7b1ddb31247e62a6940c6919f56de634))
+* **gantt:** use the chart with the keyboard ([3dd2e56](https://github.com/ItzEmoji/gantt-planer/commit/3dd2e568bbe1a7e093af2b4b1bc58bdbc7990049))
+* **hours:** calculate hours, totals and reserve ([b0f0bf7](https://github.com/ItzEmoji/gantt-planer/commit/b0f0bf7af97686245ac4dddcf173c3ee65278fbd))
+* **json:** save and open project files ([807c290](https://github.com/ItzEmoji/gantt-planer/commit/807c29089ec01f7414e9dbab5658cfc822a5ae5b))
+* **language:** add german texts ([f5e9894](https://github.com/ItzEmoji/gantt-planer/commit/f5e9894074250305dcc1bf74b0ee43218604d01f))
+* **language:** start in german ([24a97f1](https://github.com/ItzEmoji/gantt-planer/commit/24a97f11f459530762e52d3e418eacbd99ce47a9))
+* **language:** switch the interface to german ([a889539](https://github.com/ItzEmoji/gantt-planer/commit/a889539eb4c0c158b71a00dc673bb168e638e2f3))
+* **language:** translate warnings, dates and file messages ([accef7e](https://github.com/ItzEmoji/gantt-planer/commit/accef7eea69e21cd21ebaed4bab5e7dc88e9ff62))
+* **people:** add, rename and delete people ([4299e8d](https://github.com/ItzEmoji/gantt-planer/commit/4299e8dc869d918757c9c1f92619eda27886559e))
+* **people:** check the names of people ([fe98f71](https://github.com/ItzEmoji/gantt-planer/commit/fe98f71a7120ed81045761e4ee502766bcedd068))
+* **phases:** suggest the next free activity id ([f943e77](https://github.com/ItzEmoji/gantt-planer/commit/f943e773e9fc075e11c3087c2ecd85c62e0ea02d))
+* **settings:** manage milestones ([b82246f](https://github.com/ItzEmoji/gantt-planer/commit/b82246fb59e504704f6201e697316917eca3c0d5))
+* **settings:** manage the project and the team ([9fd0abf](https://github.com/ItzEmoji/gantt-planer/commit/9fd0abf692cba4356e634cc31faa82c6359392e5))
+* **settings:** manage working days and lessons ([ffa59b8](https://github.com/ItzEmoji/gantt-planer/commit/ffa59b82300d6607f1a7e1068032eabb3ee4cbd9))
+* **summary:** show hours and warnings in detail ([8460e7a](https://github.com/ItzEmoji/gantt-planer/commit/8460e7ad5939344946ef0af9d0bda8004c01abd5))
+* **summary:** show the totals above the chart ([1cc76ac](https://github.com/ItzEmoji/gantt-planer/commit/1cc76ace64b5d94ebaa5e76cfcbc5fa2969a1836))
+* **undo:** remember earlier versions of the project ([a42353c](https://github.com/ItzEmoji/gantt-planer/commit/a42353c364cd92caf5926c3454c667c28db5228a))
+* **warnings:** point out problems in the schedule ([678a665](https://github.com/ItzEmoji/gantt-planer/commit/678a66546abc3adbfef0b501cce946d11ef8d96d))
+
+
+### Bug Fixes
+
+* **a11y:** keep the focus and scroll by keyboard ([25396a6](https://github.com/ItzEmoji/gantt-planer/commit/25396a6fadb824a3d86b32805e9320ac89f1f2ec))
+* **days:** keep lessons in chronological order ([03e45f0](https://github.com/ItzEmoji/gantt-planer/commit/03e45f04189c6c16a8568492e25e6d1a4292bdf7))
+* **settings:** fit the lessons of a day on one line ([f283e36](https://github.com/ItzEmoji/gantt-planer/commit/f283e367a412e6b3d7b7849631534684ca51fadc))
+* **settings:** show three lessons on one line ([21da1d9](https://github.com/ItzEmoji/gantt-planer/commit/21da1d9b9547bedb3d41750baa70bb4f3b4add5a))
+* **settings:** stack the settings on small screens ([c303bfa](https://github.com/ItzEmoji/gantt-planer/commit/c303bfa29b037e8114ce949aebb879cf960dae5b))
