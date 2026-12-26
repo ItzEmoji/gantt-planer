@@ -6,8 +6,8 @@ screen. Its people are invented.
 
 ![The schedule of the demo project](images/schedule.png)
 
-The interface is available in English and German. Choose **Deutsch** or **English** on the
-start screen, or at the bottom right of every page. Text that you typed yourself, the demo
+The application starts in German. Choose **English** or **Deutsch** on the start screen, or at
+the bottom right of every page, to change the language. This guide uses the English names. Text that you typed yourself, the demo
 project you already opened and the exported Excel file do not change.
 
 ## 1. Create a project

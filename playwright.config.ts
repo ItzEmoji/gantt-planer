@@ -7,6 +7,16 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4173',
+    // The application starts in German. Most tests use the English interface.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [{ name: 'iperka-schedule-planner.language', value: 'en' }],
+        },
+      ],
+    },
     // Keep a recording of failed tests, which shows every step.
     trace: 'retain-on-failure',
   },
