@@ -56,3 +56,31 @@ stay the same when a person is renamed or a date is moved.
 When a file is opened, the application checks every value. It refuses a file with a
 missing part, an unknown reference, a date that does not exist or a name that is used
 twice. The current project stays unchanged in that case.
+
+## Excel file (`.xlsx`)
+
+The exported file has one sheet called **Schedule**.
+
+| Place           | Content                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| `A1`            | Title of the project                                                          |
+| `H2`            | Hours per lesson. You can change this value.                                  |
+| `J2`            | Number of people, counted from the list of names below the chart              |
+| Rows 3 to 5     | Column headings, and for each working day the calendar week, date and lessons |
+| Columns A to J  | Phase, ID, activity, people, headcount and hours                              |
+| From column K   | One column per lesson. Milestones have their own green column.                |
+| From row 6      | One heading per phase, then two rows per activity: planned above actual       |
+| Below the chart | Totals per day, phase and person, the milestones and a legend                 |
+
+An `x` marks a lesson. Add or delete an `x` in Excel, and the colour, the hours and all
+totals change by themselves. Excel does this in two ways:
+
+- **Formulas** calculate the hours. Each formula cell also stores its last result, so
+  programs that cannot calculate still show the right number.
+- **Conditional formatting** colours a cell depending on its content.
+
+Change the details of an activity, such as its name, only in the planned row. The actual
+row repeats them with formulas.
+
+Text that begins with `=`, `+`, `-` or `@` is written as text. It can never run as a
+formula.
