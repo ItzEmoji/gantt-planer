@@ -1,4 +1,5 @@
 import type { Project } from '../../domain/types';
+import { DaysSettings } from './DaysSettings';
 import { GeneralSettings } from './GeneralSettings';
 import { PeopleSettings } from './PeopleSettings';
 
@@ -16,6 +17,7 @@ export function SettingsView(props: SettingsProps) {
         <GeneralSettings {...props} />
         <PeopleSettings {...props} />
       </div>
+      <DaysSettings {...props} />
     </main>
   );
 }
