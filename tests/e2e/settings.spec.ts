@@ -78,3 +78,18 @@ test('deleting something in use explains the effect first', async ({ page }) => 
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByLabel(/^Date of/)).toHaveCount(10);
 });
+
+for (const width of [1280, 900]) {
+  test(`the settings need no sideways scrolling at a width of ${width} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Load the demo project' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const hidden = await page
+      .locator('.settings')
+      .evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(hidden).toBe(0);
+  });
+}
