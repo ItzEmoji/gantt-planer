@@ -52,6 +52,12 @@ test('lessons can be added, moved and deleted', () => {
   expect(changed.activities.map((activity) => activity.planned)).toEqual([['l4'], ['l2']]);
 });
 
+test('lessons are sorted by their start time', () => {
+  const times = (changed: typeof project) => changed.days[0]?.lessons.map((lesson) => lesson.start);
+  expect(times(addLesson(project, 'd1', '08:00'))).toEqual(['08:00', '13:55', '14:45', '15:35']);
+  expect(times(changeLessonTime(project, 'l1', '15:00'))).toEqual(['14:45', '15:00', '15:35']);
+});
+
 test('the last lesson of a day stays', () => {
   const oneLeft = removeLesson(removeLesson(project, 'l1'), 'l2');
   expect(removeLesson(oneLeft, 'l3').days[0]?.lessons).toHaveLength(1);
