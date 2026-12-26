@@ -125,10 +125,11 @@ export function DaysSettings({ project, change }: SettingsProps) {
               <button
                 type="button"
                 className="quiet"
+                title="Add a lesson"
                 aria-label={`Add a lesson on ${formatDate(day.date)}`}
                 onClick={() => change((current) => addLesson(current, day.id, nextLessonTime(day)))}
               >
-                + Lesson
+                +
               </button>
             </div>
             <button

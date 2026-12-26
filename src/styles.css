@@ -612,7 +612,7 @@ legend {
 
 .settings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(34rem, 1fr));
+  grid-template-columns: 38.5rem minmax(38rem, 1fr);
   align-items: start;
   gap: 1rem;
 }
@@ -852,7 +852,13 @@ dialog .hint {
   background: var(--line);
 }
 
-/* Three lessons fit next to each other at a width of 1280 pixels. */
+/* Three lessons and the button fit on one line at a width of 1280 pixels. */
 .lesson-time input {
   width: 3.6rem;
+}
+
+.lessons > button {
+  padding: 0.35rem 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
 }
