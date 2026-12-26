@@ -5,6 +5,7 @@ import { Notice } from './ui/Notice';
 import { ScheduleView } from './ui/ScheduleView';
 import { SettingsView } from './ui/settings/SettingsView';
 import { StartScreen } from './ui/StartScreen';
+import { SummaryView } from './ui/SummaryView';
 
 const VIEWS = ['Schedule', 'Summary', 'Settings'] as const;
 type View = (typeof VIEWS)[number];
@@ -83,9 +84,7 @@ export function App() {
       ) : view === 'Settings' ? (
         <SettingsView project={project} change={controls.change} />
       ) : (
-        <main className="content">
-          <h2>{view}</h2>
-        </main>
+        <SummaryView project={project} />
       )}
       <footer className="bottom">
         <p>
