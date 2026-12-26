@@ -297,7 +297,7 @@ function headcountFormula(row: number): string {
 
 /**
  * Looks for a whole name in a comma-separated list. The commas around both texts
- * make sure that "Noah" is not found inside "Noah Example".
+ * make sure that "Sam" is not found inside "Sam Example".
  */
 function isInList(name: string, list: string): string {
   return `ISNUMBER(FIND(","&${name}&",",","&SUBSTITUTE(${list},", ",",")&","))`;

@@ -48,12 +48,12 @@ function describeProject(project: Project) {
 }
 
 const unusual = testProject([
-  testActivity({ id: 'a1', name: '=1+1', responsible: 'noah', planned: ['l1', 'l6'] }),
+  testActivity({ id: 'a1', name: '=1+1', responsible: 'sam', planned: ['l1', 'l6'] }),
   testActivity({
     id: 'a2',
     name: 'Totals per phase',
     label: '7',
-    contributorIds: ['noah-example'],
+    contributorIds: ['sam-example'],
   }),
   testActivity({ id: 'a3', phase: 'check', name: 'Plan', actual: ['l3'] }),
 ]);

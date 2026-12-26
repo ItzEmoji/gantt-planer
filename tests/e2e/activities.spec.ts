@@ -16,9 +16,9 @@ test('an activity can be added with a suggested ID', async ({ page }) => {
 
   await dialog.getByLabel('Name').fill('Prüfprotokoll schreiben');
   await dialog.getByLabel('Responsible').selectOption('Mia Sample');
-  await dialog.getByRole('checkbox', { name: 'Noah Example' }).check();
+  await dialog.getByRole('checkbox', { name: 'Sam Example' }).check();
   await dialog.getByRole('button', { name: 'Add activity' }).click();
-  await expect(row(page, 'Prüfprotokoll schreiben')).toContainText('Mia Sample + Noah Example');
+  await expect(row(page, 'Prüfprotokoll schreiben')).toContainText('Mia Sample + Sam Example');
 });
 
 test('an activity can move to another phase', async ({ page }) => {

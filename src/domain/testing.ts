@@ -25,8 +25,8 @@ export function testProject(activities: Activity[]): Project {
     title: 'Test',
     hoursPerLesson: 0.75,
     people: [
-      { id: 'noah', name: 'Noah' },
-      { id: 'noah-example', name: 'Noah Example' },
+      { id: 'sam', name: 'Sam' },
+      { id: 'sam-example', name: 'Sam Example' },
     ],
     days: [
       {

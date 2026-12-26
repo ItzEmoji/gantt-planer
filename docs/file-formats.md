@@ -13,7 +13,7 @@ data. You can look at it in any text editor.
   "formatVersion": 1,
   "title": "Our project",
   "hoursPerLesson": 0.75,
-  "people": [{ "id": "p1", "name": "Noah Example" }],
+  "people": [{ "id": "p1", "name": "Sam Example" }],
   "days": [
     {
       "id": "d1",
