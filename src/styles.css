@@ -617,6 +617,13 @@ legend {
   gap: 1rem;
 }
 
+/* Below the width of a laptop, the settings are shown below each other. */
+@media (width < 1240px) {
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .settings > div {
   display: grid;
   gap: 1rem;
