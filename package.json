@@ -1,6 +1,6 @@
 {
   "name": "iperka-schedule-planner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Plan an IPERKA project as a Gantt chart and export it as an Excel schedule",
   "private": true,
   "license": "GPL-3.0-only",
