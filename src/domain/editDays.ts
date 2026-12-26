@@ -28,7 +28,7 @@ export function changeLessonTime(project: Project, lessonId: string, start: stri
   );
 }
 
-/** Adds a lesson at the end of a day. */
+/** Adds a lesson to a day. Lessons are always in chronological order. */
 export function addLesson(project: Project, dayId: string, start: string): Project {
   return changeLessons(project, (day) =>
     day.id === dayId ? [...day.lessons, { id: createId(), start }] : day.lessons,
@@ -48,7 +48,11 @@ function changeLessons(
   project: Project,
   change: (day: WorkingDay) => WorkingDay['lessons'],
 ): Project {
-  return { ...project, days: project.days.map((day) => ({ ...day, lessons: change(day) })) };
+  const days = project.days.map((day) => ({
+    ...day,
+    lessons: change(day).toSorted((a, b) => a.start.localeCompare(b.start)),
+  }));
+  return { ...project, days };
 }
 
 function removeMarksWithoutLesson(project: Project): Project {

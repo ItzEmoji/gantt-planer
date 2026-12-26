@@ -3,6 +3,7 @@ import type { Project } from './domain/types';
 import { useProject } from './state/useProject';
 import { Notice } from './ui/Notice';
 import { ScheduleView } from './ui/ScheduleView';
+import { SettingsView } from './ui/settings/SettingsView';
 import { StartScreen } from './ui/StartScreen';
 
 const VIEWS = ['Schedule', 'Summary', 'Settings'] as const;
@@ -78,6 +79,8 @@ export function App() {
           change={controls.change}
           onOpenSettings={() => setView('Settings')}
         />
+      ) : view === 'Settings' ? (
+        <SettingsView project={project} change={controls.change} />
       ) : (
         <main className="content">
           <h2>{view}</h2>
