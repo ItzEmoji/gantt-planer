@@ -9,14 +9,14 @@ test('an empty project has no warnings', () => {
 });
 
 test('a well planned activity has no warnings', () => {
-  const activity = testActivity({ responsible: 'noah', planned: ['l1'], actual: ['l1'] });
+  const activity = testActivity({ responsible: 'sam', planned: ['l1'], actual: ['l1'] });
   expect(findWarnings(testProject([activity]))).toEqual([]);
 });
 
 test('a person in two activities during the same lesson is reported', () => {
   const warnings = findWarnings(
     testProject([
-      testActivity({ id: 'a1', label: 'I1', responsible: 'noah', planned: ['l1'] }),
+      testActivity({ id: 'a1', label: 'I1', responsible: 'sam', planned: ['l1'] }),
       testActivity({ id: 'a2', label: 'I2', responsible: EVERYONE, planned: ['l1', 'l2'] }),
     ]),
   );
@@ -24,7 +24,7 @@ test('a person in two activities during the same lesson is reported', () => {
     {
       kind: 'person-double-booked',
       message:
-        'Noah is planned for 2 activities at the same time on Thu 31 Dec 2026, 13:55: ' +
+        'Sam is planned for 2 activities at the same time on Thu 31 Dec 2026, 13:55: ' +
         'I1 Test activity, I2 Test activity.',
       activityIds: ['a1', 'a2'],
     },
@@ -44,13 +44,13 @@ test('a day with more planned hours than time is reported', () => {
 });
 
 test('contributors do not replace a responsible person', () => {
-  const warnings = findWarnings(testProject([testActivity({ contributorIds: ['noah'] })]));
+  const warnings = findWarnings(testProject([testActivity({ contributorIds: ['sam'] })]));
   expect(warnings.map((warning) => warning.kind)).toEqual(['no-responsible']);
 });
 
 test('an activity that took longer than planned is reported', () => {
   const warnings = findWarnings(
-    testProject([testActivity({ responsible: 'noah', planned: ['l1'], actual: ['l1', 'l2'] })]),
+    testProject([testActivity({ responsible: 'sam', planned: ['l1'], actual: ['l1', 'l2'] })]),
   );
   expect(warnings).toMatchObject([{ kind: 'over-plan' }]);
   expect(warnings[0]?.message).toContain('0.75 h per person longer');

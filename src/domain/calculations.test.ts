@@ -18,18 +18,18 @@ import { createEmptyProject } from './project';
 import { testActivity, testProject } from './testing';
 import { EVERYONE } from './types';
 
-const noah = 'noah';
-const noahExample = 'noah-example';
+const sam = 'sam';
+const samExample = 'sam-example';
 
 describe('headcount', () => {
   test('everyone means the whole team, also when contributors are listed', () => {
-    const activity = testActivity({ responsible: EVERYONE, contributorIds: [noah] });
+    const activity = testActivity({ responsible: EVERYONE, contributorIds: [sam] });
     expect(headcount(activity, 4)).toBe(4);
     expect(headcount(activity, 0)).toBe(0);
   });
 
   test('a responsible person who is also a contributor counts once', () => {
-    const activity = testActivity({ responsible: noah, contributorIds: [noah, noahExample] });
+    const activity = testActivity({ responsible: sam, contributorIds: [sam, samExample] });
     expect(headcount(activity, 4)).toBe(2);
   });
 
@@ -40,8 +40,8 @@ describe('headcount', () => {
 
 describe('hours of an activity', () => {
   const activity = testActivity({
-    responsible: noah,
-    contributorIds: [noahExample],
+    responsible: sam,
+    contributorIds: [samExample],
     planned: ['l1', 'l2'],
     actual: ['l1', 'l2', 'l4'],
   });
@@ -63,8 +63,8 @@ describe('totals', () => {
     testActivity({
       id: 'a2',
       phase: 'plan',
-      responsible: noahExample,
-      contributorIds: [noahExample],
+      responsible: samExample,
+      contributorIds: [samExample],
       planned: ['l2', 'l3', 'l4'],
       actual: ['l4'],
     }),
@@ -79,8 +79,8 @@ describe('totals', () => {
   });
 
   test('per person, although one name is contained in the other', () => {
-    expect(personHours(project, noah)).toEqual({ planned: 0.75, actual: 0 });
-    expect(personHours(project, noahExample)).toEqual({ planned: 3, actual: 0.75 });
+    expect(personHours(project, sam)).toEqual({ planned: 0.75, actual: 0 });
+    expect(personHours(project, samExample)).toEqual({ planned: 3, actual: 0.75 });
   });
 
   test('per day, across the new year', () => {
@@ -112,7 +112,7 @@ test('the reserve is negative when there is more work than time', () => {
       responsible: EVERYONE,
       planned: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'],
     }),
-    testActivity({ id: 'a2', responsible: noah, planned: ['l1'] }),
+    testActivity({ id: 'a2', responsible: sam, planned: ['l1'] }),
   ]);
   expect(reserve(project).planned).toBe(-0.75);
 });

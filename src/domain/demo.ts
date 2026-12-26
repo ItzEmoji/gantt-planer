@@ -4,8 +4,8 @@ import { EVERYONE, type Activity, type PhaseId, type Project } from './types';
 
 /** Creates an example project with invented people. */
 export function createDemoProject(): Project {
-  const [noah, mia, lena, tim] = [
-    'Noah Example',
+  const [sam, mia, lena, tim] = [
+    'Sam Example',
     'Mia Sample',
     'Lena Placeholder',
     'Tim Testcase',
@@ -53,7 +53,7 @@ export function createDemoProject(): Project {
     formatVersion: 1,
     title: 'Demo: a small web server for the school',
     hoursPerLesson: 0.75,
-    people: [noah, mia, lena, tim],
+    people: [sam, mia, lena, tim],
     days,
     milestones: [
       { id: createId(), name: 'Assignment understood', afterDayId: days[1]?.id ?? '' },
@@ -62,18 +62,18 @@ export function createDemoProject(): Project {
     ],
     activities: [
       activity('inform', 'I1', 'Read the assignment', EVERYONE, [], [1], [1]),
-      activity('inform', 'I2', 'Collect the requirements', noah, [mia], [2, 3, 4], [2, 3]),
+      activity('inform', 'I2', 'Collect the requirements', sam, [mia], [2, 3, 4], [2, 3]),
       activity('inform', 'I3', 'Research web servers', lena, [tim], [2, 3, 4], [2, 3, 4, 5]),
       activity('plan', 'P1', 'Write the schedule', mia, [], [5, 6], [5, 6]),
       activity('plan', 'P2', 'Draw the network plan', tim, [lena], [6, 7, 8], [6, 7, 8]),
-      activity('decide', 'D1', 'Compare three solutions', noah, [mia, lena], [9, 10], [9, 10, 11]),
+      activity('decide', 'D1', 'Compare three solutions', sam, [mia, lena], [9, 10], [9, 10, 11]),
       activity('decide', 'D2', 'Choose a solution', EVERYONE, [], [12], [12]),
-      activity('realise', 'R1', 'Install the server', tim, [noah], [13, 14, 15], [13, 14, 15]),
-      activity('realise', 'R2', 'Configure the web server', noah, [], [16, 17, 18, 19], [16, 17]),
+      activity('realise', 'R1', 'Install the server', tim, [sam], [13, 14, 15], [13, 14, 15]),
+      activity('realise', 'R2', 'Configure the web server', sam, [], [16, 17, 18, 19], [16, 17]),
       activity('realise', 'R3', 'Set up backups', lena, [mia], [17, 18, 19], []),
       activity('realise', 'R4', 'Write the manual', mia, [], [20, 21, 22], []),
       activity('check', 'C1', 'Write the test cases', lena, [], [20, 21], []),
-      activity('check', 'C2', 'Run the tests', tim, [noah], [23, 24], []),
+      activity('check', 'C2', 'Run the tests', tim, [sam], [23, 24], []),
       activity('evaluate', 'E1', 'Compare plan and result', mia, [tim], [25, 26], []),
       activity('evaluate', 'E2', 'Write the conclusion', EVERYONE, [], [27, 28], []),
       activity('administration', 'AD1', 'Lesson with the teacher', EVERYONE, [], [11], []),

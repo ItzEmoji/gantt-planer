@@ -8,9 +8,16 @@ import {
 } from 'react';
 import { formatHours, hoursPerPerson, phaseHours } from '../../domain/calculations';
 import { formatDate, isoWeek } from '../../domain/dates';
-import { activitiesOf, setLessons, type Lane } from '../../domain/editActivities';
+import {
+  activitiesOf,
+  duplicateActivity,
+  moveActivity,
+  removeActivity,
+  setLessons,
+  type Lane,
+} from '../../domain/editActivities';
 import { PHASES } from '../../domain/phases';
-import { EVERYONE, type Activity, type Project } from '../../domain/types';
+import { EVERYONE, type Activity, type PhaseId, type Project } from '../../domain/types';
 import { barShape, buildTimeline, type Segment, type TimelineLesson } from './timeline';
 
 const LANES: { id: Lane; name: string }[] = [
@@ -21,6 +28,10 @@ const LANES: { id: Lane; name: string }[] = [
 interface Props {
   project: Project;
   change: (edit: (project: Project) => Project) => void;
+  /** Opens the form for a new activity. */
+  onAdd: (phase: PhaseId) => void;
+  /** Opens the form for an existing activity. */
+  onEdit: (activity: Activity) => void;
 }
 
 /** A place in the chart. Every activity has two rows, one per lane. */
@@ -38,7 +49,7 @@ interface Drag {
 }
 
 /** The main view: activities on the left, their lessons on a time axis. */
-export function GanttChart({ project, change }: Props) {
+export function GanttChart({ project, change, onAdd, onEdit }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [active, setActive] = useState<Position>({ row: 0, lesson: 0 });
   const table = useRef<HTMLTableElement>(null);
@@ -183,6 +194,14 @@ export function GanttChart({ project, change }: Props) {
                 <tr className="phase">
                   <th scope="rowgroup" className="activity-column">
                     {phase.name}
+                    <button
+                      type="button"
+                      className="add"
+                      onClick={() => onAdd(phase.id)}
+                      aria-label={`Add an activity to ${phase.name}`}
+                    >
+                      + Activity
+                    </button>
                   </th>
                   <td className="lane-column" title="Team hours: planned / actual">
                     {formatHours(hours.planned)} / {formatHours(hours.actual)} h
@@ -207,7 +226,12 @@ export function GanttChart({ project, change }: Props) {
                       <tr key={activity.id + lane.id} className={lane.id}>
                         {laneIndex === 0 && (
                           <th scope="rowgroup" rowSpan={2} className="activity-column">
-                            <ActivityCell project={project} activity={activity} />
+                            <ActivityCell
+                              project={project}
+                              activity={activity}
+                              change={change}
+                              onEdit={onEdit}
+                            />
                           </th>
                         )}
                         <th scope="row" className="lane-column">
@@ -294,18 +318,74 @@ function TimelineHeader({ timeline }: { timeline: Segment[] }) {
   );
 }
 
-/** Visible ID, name and people of an activity. */
-function ActivityCell({ project, activity }: { project: Project; activity: Activity }) {
+interface ActivityCellProps {
+  project: Project;
+  activity: Activity;
+  change: Props['change'];
+  onEdit: Props['onEdit'];
+}
+
+/** Visible ID, name and people of an activity, with buttons to change it. */
+function ActivityCell({ project, activity, change, onEdit }: ActivityCellProps) {
   const people = describePeople(project, activity);
+  const name = activity.name || 'Activity without a name';
+  const siblings = activitiesOf(project, activity.phase);
+  const tools = [
+    {
+      symbol: '↑',
+      label: 'Move up',
+      disabled: siblings[0] === activity,
+      edit: (current: Project) => moveActivity(current, activity.id, -1),
+    },
+    {
+      symbol: '↓',
+      label: 'Move down',
+      disabled: siblings.at(-1) === activity,
+      edit: (current: Project) => moveActivity(current, activity.id, 1),
+    },
+    {
+      symbol: '⧉',
+      label: 'Duplicate',
+      disabled: false,
+      edit: (current: Project) => duplicateActivity(current, activity.id),
+    },
+    {
+      symbol: '✕',
+      label: 'Delete',
+      disabled: false,
+      edit: (current: Project) => removeActivity(current, activity.id),
+    },
+  ];
   return (
     <div className="activity">
       <span className="label">{activity.label}</span>
-      <span className="name" title={activity.name}>
-        {activity.name || 'Activity without a name'}
-      </span>
-      <span className="people" title={people}>
-        {people}
-      </span>
+      <button
+        type="button"
+        className="name"
+        title={`Edit ${name}`}
+        onClick={() => onEdit(activity)}
+      >
+        {name}
+      </button>
+      <div className="second-line">
+        <span className="people" title={people}>
+          {people}
+        </span>
+        <span className="tools">
+          {tools.map((tool) => (
+            <button
+              key={tool.label}
+              type="button"
+              title={tool.label}
+              aria-label={`${tool.label}: ${name}`}
+              disabled={tool.disabled}
+              onClick={() => change(tool.edit)}
+            >
+              {tool.symbol}
+            </button>
+          ))}
+        </span>
+      </div>
     </div>
   );
 }

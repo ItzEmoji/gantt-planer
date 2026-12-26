@@ -50,14 +50,14 @@ describe('the German template', () => {
     expect(nameOf(activity('Fragen klären').responsible)).toBe('Mia Sample');
     expect(activity('Fragen klären').contributorIds.map(nameOf)).toEqual([
       'Mia Sample',
-      'Noah Example',
+      'Sam Example',
     ]);
     expect(activity('Pufferzeit').responsible).toBeNull();
   });
 
   test('adds people who appear only in an activity', () => {
     expect(project.people.map((person) => person.name)).toEqual([
-      'Noah Example',
+      'Sam Example',
       'Mia Sample',
       'Tim Testcase',
       'Lena Placeholder',
@@ -112,7 +112,7 @@ test('unclear content is reported instead of being guessed', async () => {
     await fileWith([
       ['', '', '', '', '', '05.11.2026'],
       ['Activity', 'Planned / Actual', 'Responsible', '', '', '13:55'],
-      ['Research', 'Planned', 'Noah Example, Mia Sample'],
+      ['Research', 'Planned', 'Sam Example, Mia Sample'],
       ['', 'Actual', '', '', '', '?'],
     ]),
   );

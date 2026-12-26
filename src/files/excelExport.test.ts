@@ -28,8 +28,8 @@ const project = testProject([
   testActivity({
     label: 'I1',
     name: 'Prüfung für Zürich',
-    responsible: 'noah',
-    contributorIds: ['noah', 'noah-example'],
+    responsible: 'sam',
+    contributorIds: ['sam', 'sam-example'],
     planned: ['l1', 'l2'],
     actual: ['l1', 'l2', 'l4'],
   }),
@@ -79,7 +79,7 @@ describe('the exported schedule', () => {
   test('has a planned and an actual row with marked lessons', () => {
     expect(sheet.getCell('A7').value).toBe('Inform');
     expect(sheet.getCell('C7').value).toBe('Prüfung für Zürich');
-    expect(sheet.getCell('E7').value).toBe('Noah, Noah Example');
+    expect(sheet.getCell('E7').value).toBe('Sam, Sam Example');
     expect([sheet.getCell('G7').value, sheet.getCell('G8').value]).toEqual(['Planned', 'Actual']);
     expect(['K7', 'L7', 'M7', 'O7'].map((cell) => sheet.getCell(cell).value)).toEqual([
       'x',
@@ -103,7 +103,7 @@ describe('the exported schedule', () => {
   test('has totals per phase, person and day', () => {
     const results = (row: number) => [8, 9, 10].map((column) => sheet.getCell(row, column).result);
     expect(results(rowOf(sheet, 'Total team hours'))).toEqual([5.25, 4.5, -0.75]);
-    expect(results(rowOf(sheet, 'Noah'))).toEqual([2.25, 2.25, 0]);
+    expect(results(rowOf(sheet, 'Sam'))).toEqual([2.25, 2.25, 0]);
     expect(results(rowOf(sheet, 'Unassigned'))).toEqual([0.75, 0, -0.75]);
     expect(sheet.getCell(rowOf(sheet, 'Planned team hours'), 11).result).toBe(3);
     expect(sheet.getCell(rowOf(sheet, 'Reserve (available − planned)'), 8).result).toBe(3.75);

@@ -30,7 +30,7 @@ test('a new activity starts without lessons', () => {
 });
 
 describe('changing an activity', () => {
-  const details = { label: 'X', name: 'New', responsible: 'noah', contributorIds: [] };
+  const details = { label: 'X', name: 'New', responsible: 'sam', contributorIds: [] };
 
   test('keeps its place and its lessons', () => {
     const changed = updateActivity(project, 'a1', { ...details, phase: 'inform' });
