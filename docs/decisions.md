@@ -80,4 +80,6 @@ would be too much for two languages.
 - "Planned" and "Actual" are called "Soll" and "Ist", like in the German template.
 - The letters of the activity IDs, such as `D` for "Entscheiden", are the same in both
   languages. A project therefore does not change when the language changes.
-- The exported Excel file stays English, because that is what the assignment asks for.
+- The exported Excel file uses the language of the interface. The import understands both
+  languages, so everybody can open every file. The assignment asked for English labels, but
+  the project owner changed this later.

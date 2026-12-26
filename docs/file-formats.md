@@ -61,7 +61,8 @@ twice. The current project stays unchanged in that case.
 
 ## Excel file (`.xlsx`)
 
-The exported file has one sheet called **Schedule**.
+The exported file has one sheet called **Schedule**, or **Zeitplan** in German. All labels are
+in the language of the interface. The places are the same in both languages.
 
 | Place           | Content                                                                       |
 | --------------- | ----------------------------------------------------------------------------- |
@@ -99,7 +100,7 @@ It searches for the headings, so moved rows and columns are no problem.
 | Working days           | The row with the most dates and the row with the most times |
 | Marked lesson          | An `x` in a lesson column                                   |
 | Milestone              | A green column without a time, or a code such as "M1"       |
-| Team                   | The list below "Totals per person" or "Stunden pro Person"  |
+| Team                   | The list below "Totals per person" or "Total pro Person"    |
 
 All labels are in the file `src/files/excelLabels.ts`.
 

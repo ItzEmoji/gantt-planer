@@ -23,13 +23,14 @@ import {
   type Project,
   type WorkingDay,
 } from '../domain/types';
+import { currentLanguage, t, type Text } from '../language/language';
 import { COLOURS, columnName, COLUMNS, LAYOUT } from './excelLayout';
 
 const { parameterRow, weekRow, dateRow, timeRow, firstActivityRow, firstLessonColumn } = LAYOUT;
 const HOURS_FORMAT = '0.00';
 const DIFFERENCE_FORMAT = '+0.00;-0.00;0.00';
-// The code 809 asks for English names, whatever language Excel uses.
-const DATE_FORMAT = '[$-809]ddd d mmm yyyy';
+/** The codes ask for English or Swiss German names, whatever language Excel uses. */
+const DATE_FORMATS = { en: '[$-809]ddd d mmm yyyy', de: '[$-807]ddd d.m.yyyy' };
 
 /** Fixed cells that many formulas use. */
 const HOURS_PER_LESSON = '$H$2';
@@ -60,7 +61,7 @@ interface Context {
   lastActivityRow: number;
 }
 
-/** Creates the Excel file of a project. */
+/** Creates the Excel file of a project, with labels in the current language. */
 export async function exportExcel(project: Project): Promise<ArrayBuffer> {
   const workbook = buildWorkbook(project);
   return (await workbook.xlsx.writeBuffer()) as ArrayBuffer;
@@ -70,7 +71,7 @@ function buildWorkbook(project: Project): ExcelJS.Workbook {
   const workbook = new ExcelJS.Workbook();
   // Excel calculates everything again when it opens the file.
   workbook.calcProperties.fullCalcOnLoad = true;
-  const sheet = workbook.addWorksheet('Schedule');
+  const sheet = workbook.addWorksheet(t('Schedule'));
 
   const context = planColumns(project, sheet);
   writeHeader(context);
@@ -133,9 +134,9 @@ function writeHeader({ project, sheet, days, milestones }: Context) {
   title.font = { size: 16, bold: true };
   sheet.getRow(1).height = 24;
 
-  sheet.getCell(parameterRow, 7).value = 'Hours per lesson';
+  sheet.getCell(parameterRow, 7).value = t('Hours per lesson');
   sheet.getCell(parameterRow, 8).value = project.hoursPerLesson;
-  sheet.getCell(parameterRow, 9).value = 'People';
+  sheet.getCell(parameterRow, 9).value = t('People');
   sheet.getCell(parameterRow, 10).value = project.people.length;
   for (const column of [7, 9]) {
     sheet.getCell(parameterRow, column).alignment = { horizontal: 'right' };
@@ -148,7 +149,7 @@ function writeHeader({ project, sheet, days, milestones }: Context) {
     const column = index + 1;
     sheet.getColumn(column).width = width;
     sheet.mergeCells(weekRow, column, timeRow, column);
-    writeHeading(sheet.getCell(weekRow, column), heading);
+    writeHeading(sheet.getCell(weekRow, column), t(heading));
   });
 
   for (const { day, first, last } of days) {
@@ -161,9 +162,13 @@ function writeHeader({ project, sheet, days, milestones }: Context) {
     writeHeading(
       sheet.getCell(weekRow, first),
       formula(`_xlfn.ISOWEEKNUM(${dateCell})`, isoWeek(day.date)),
-      '"Week "0',
+      `"${t('Week {number}', { number: '' })}"0`,
     );
-    writeHeading(sheet.getCell(dateRow, first), toExcelDate(day.date), DATE_FORMAT);
+    writeHeading(
+      sheet.getCell(dateRow, first),
+      toExcelDate(day.date),
+      DATE_FORMATS[currentLanguage()],
+    );
     day.lessons.forEach((lesson, index) => {
       const column = first + index;
       // The date needs about 16 characters, shared by all lessons of the day.
@@ -197,7 +202,7 @@ function writeActivities(context: Context) {
   const { project, sheet, lastColumn } = context;
   let row = firstActivityRow;
   for (const phase of PHASES) {
-    sheet.getCell(row, 1).value = phase.name;
+    sheet.getCell(row, 1).value = t(phase.name);
     for (let column = 1; column <= lastColumn; column += 1) {
       const cell = sheet.getCell(row, column);
       fill(cell, COLOURS.phaseHeading);
@@ -205,7 +210,7 @@ function writeActivities(context: Context) {
     }
     row += 1;
     for (const activity of project.activities.filter((item) => item.phase === phase.id)) {
-      writeActivity(context, activity, phase.name, row);
+      writeActivity(context, activity, t(phase.name), row);
       row += 2;
     }
   }
@@ -227,7 +232,7 @@ function writeActivity(context: Context, activity: Activity, phaseName: string, 
   const { project, sheet, lastColumn } = context;
   const nameOf = (id: string) => project.people.find((person) => person.id === id)?.name ?? '';
   const responsible =
-    activity.responsible === EVERYONE ? 'Everyone' : nameOf(activity.responsible ?? '');
+    activity.responsible === EVERYONE ? t('Everyone') : nameOf(activity.responsible ?? '');
   const people = headcount(activity, project.people.length);
   const hours = hoursPerPerson(project, activity);
   const details = [
@@ -251,8 +256,8 @@ function writeActivity(context: Context, activity: Activity, phaseName: string, 
   sheet.getCell(row, 6).value = formula(headcountFormula(row), people);
   sheet.getCell(row + 1, 6).value = formula(`F${row}`, people);
   sheet.getCell(row + 1, 6).font = { color: { argb: 'FF595959' } };
-  sheet.getCell(row, 7).value = 'Planned';
-  sheet.getCell(row + 1, 7).value = 'Actual';
+  sheet.getCell(row, 7).value = t('Planned');
+  sheet.getCell(row + 1, 7).value = t('Actual');
 
   const countLessons = (chartRow: number) =>
     `COUNTIF($K${chartRow}:$${columnName(lastColumn)}${chartRow},"x")*${HOURS_PER_LESSON}`;
@@ -292,7 +297,7 @@ function writeActivity(context: Context, activity: Activity, phaseName: string, 
 function headcountFormula(row: number): string {
   const contributors = `IF(E${row}="",0,LEN(E${row})-LEN(SUBSTITUTE(E${row},",",""))+1)`;
   const responsible = `IF(OR(D${row}="",${isInList(`D${row}`, `E${row}`)}),0,1)`;
-  return `IF(D${row}="Everyone",${TEAM_SIZE},MAX(1,${contributors}+${responsible}))`;
+  return `IF(D${row}="${t('Everyone')}",${TEAM_SIZE},MAX(1,${contributors}+${responsible}))`;
 }
 
 /**
@@ -323,8 +328,8 @@ function writeChartFormatting({ sheet, lastColumn, lastActivityRow }: Context) {
   sheet.addConditionalFormatting({
     ref: `${firstCell}:${columnName(lastColumn)}${lastActivityRow}`,
     rules: [
-      lane('Planned', COLOURS.planned, '000000', 1),
-      lane('Actual', COLOURS.actual, 'FFFFFF', 2),
+      lane(t('Planned'), COLOURS.planned, '000000', 1),
+      lane(t('Actual'), COLOURS.actual, 'FFFFFF', 2),
     ],
   });
   addPlanColours(sheet, `J${firstActivityRow}:J${lastActivityRow}`, 'above', 3);
@@ -370,33 +375,33 @@ function writeTotals(context: Context) {
   let row = lastActivityRow + 2;
   row = writeDayTotals(context, row, range) + 1;
 
-  writeSectionHeading(sheet, row, 'Totals per phase');
+  writeSectionHeading(sheet, row, t('Totals per phase'));
   const firstPhaseRow = row + 1;
   PHASES.forEach((phase, index) => {
     const phaseRow = firstPhaseRow + index;
     const team = (hours: string) =>
       `SUMPRODUCT(--(${range('A')}=$A${phaseRow}),${range('F')},${range(hours)})`;
-    writeTotalRow(sheet, phaseRow, phase.name, phaseHours(project, phase.id), team);
+    writeTotalRow(sheet, phaseRow, t(phase.name), phaseHours(project, phase.id), team);
   });
   row = firstPhaseRow + PHASES.length;
   const lastPhaseRow = row - 1;
   writeTotalRow(
     sheet,
     row,
-    'Total team hours',
+    t('Total team hours'),
     totalHours(project),
     (hours) => `SUM(${hours}${firstPhaseRow}:${hours}${lastPhaseRow})`,
   );
   for (const column of [1, 8, 9, 10]) sheet.getCell(row, column).font = { bold: true };
   row += 2;
 
-  writeSectionHeading(sheet, row, 'Totals per person');
+  writeSectionHeading(sheet, row, t('Totals per person'));
   row += 1;
   const firstPersonRow = row;
   for (const person of project.people) {
     const name = `$A${row}`;
     const isInvolved =
-      `(${range('D')}="Everyone")+(${range('D')}=${name})+` + isInList(name, range('E'));
+      `(${range('D')}="${t('Everyone')}")+(${range('D')}=${name})+` + isInList(name, range('E'));
     writeTotalRow(
       sheet,
       row,
@@ -416,7 +421,7 @@ function writeTotals(context: Context) {
   writeTotalRow(
     sheet,
     row,
-    'Unassigned',
+    t('Unassigned'),
     unassignedHours(project),
     (hours) =>
       `SUMPRODUCT(--(${range('D')}=""),--(${range('E')}=""),${range('F')},${range(hours)})`,
@@ -430,9 +435,9 @@ function writeTotals(context: Context) {
 function writeSectionHeading(sheet: Worksheet, row: number, title: string) {
   const texts: Record<number, string> = {
     1: title,
-    8: 'Planned h',
-    9: 'Actual h',
-    10: 'Difference',
+    8: t('Planned h'),
+    9: t('Actual h'),
+    10: t('Difference'),
   };
   sheet.mergeCells(row, 1, row, 7);
   for (const column of [1, 8, 9, 10]) {
@@ -469,13 +474,13 @@ function writeDayTotals(
   startRow: number,
   range: (column: string) => string,
 ): number {
-  writeSectionHeading(sheet, startRow, 'Totals per day');
+  writeSectionHeading(sheet, startRow, t('Totals per day'));
   const plannedRow = startRow + 1;
   const actualRow = startRow + 2;
   const availableRow = startRow + 3;
   const plannedReserveRow = startRow + 4;
   const actualReserveRow = startRow + 5;
-  const labels = [
+  const labels: Text[] = [
     'Planned team hours',
     'Actual team hours',
     'Available time',
@@ -485,7 +490,7 @@ function writeDayTotals(
   labels.forEach((label, index) => {
     const row = plannedRow + index;
     sheet.mergeCells(row, 1, row, 7);
-    sheet.getCell(row, 1).value = label;
+    sheet.getCell(row, 1).value = t(label);
     addBorder(sheet.getCell(row, 1));
   });
 
@@ -519,8 +524,8 @@ function writeDayTotals(
     const marked = (marker: string) =>
       `SUMPRODUCT((${from}$${firstActivityRow}:${to}$${lastActivityRow}="x")` +
       `*(${range('G')}="${marker}")*${range('F')})*${HOURS_PER_LESSON}`;
-    write(plannedRow, first, marked('Planned'), hours.planned, span);
-    write(actualRow, first, marked('Actual'), hours.actual, span);
+    write(plannedRow, first, marked(t('Planned')), hours.planned, span);
+    write(actualRow, first, marked(t('Actual')), hours.actual, span);
     write(
       availableRow,
       first,
@@ -545,9 +550,9 @@ function writeMilestoneList({ sheet, days, milestones }: Context, startRow: numb
   if (milestones.length === 0) return startRow;
   sheet.mergeCells(startRow, 1, startRow, 7);
   sheet.mergeCells(startRow, 8, startRow, 10);
-  writeHeading(sheet.getCell(startRow, 1), 'Milestones');
+  writeHeading(sheet.getCell(startRow, 1), t('Milestones'));
   sheet.getCell(startRow, 1).alignment = { horizontal: 'left' };
-  writeHeading(sheet.getCell(startRow, 8), 'After');
+  writeHeading(sheet.getCell(startRow, 8), t('After'));
   milestones.forEach(({ milestone, code, column }, index) => {
     const row = startRow + 1 + index;
     sheet.mergeCells(row, 2, row, 7);
@@ -563,7 +568,7 @@ function writeMilestoneList({ sheet, days, milestones }: Context, startRow: numb
       const source = `${columnName(day.first)}$${dateRow}`;
       date.value = formula(source, toExcelDate(day.day.date));
     }
-    date.numFmt = DATE_FORMAT;
+    date.numFmt = DATE_FORMATS[currentLanguage()];
     date.alignment = { horizontal: 'center' };
     for (const cellColumn of [1, 2, 8]) addBorder(sheet.getCell(row, cellColumn));
   });
@@ -572,9 +577,9 @@ function writeMilestoneList({ sheet, days, milestones }: Context, startRow: numb
 
 function writeLegend(sheet: Worksheet, startRow: number) {
   sheet.mergeCells(startRow, 1, startRow, 7);
-  writeHeading(sheet.getCell(startRow, 1), 'Legend');
+  writeHeading(sheet.getCell(startRow, 1), t('Legend'));
   sheet.getCell(startRow, 1).alignment = { horizontal: 'left' };
-  const entries: [sample: string, colour: string, text: string][] = [
+  const entries: [sample: string, colour: string, text: Text][] = [
     ['x', COLOURS.planned, 'Planned lesson'],
     ['x', COLOURS.actual, 'Lesson in which the work was done'],
     ['M', COLOURS.milestone, 'Milestone'],
@@ -593,7 +598,7 @@ function writeLegend(sheet: Worksheet, startRow: number) {
       sampleCell.font = { color: { argb: 'FFFFFFFF' } };
     }
     sheet.mergeCells(row, 2, row, 7);
-    sheet.getCell(row, 2).value = text;
+    sheet.getCell(row, 2).value = t(text);
   });
 }
 
@@ -611,7 +616,7 @@ function setUpPage({ project, sheet }: Context) {
     printTitlesRow: `${weekRow}:${timeRow}`,
     margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 },
   };
-  sheet.headerFooter.oddFooter = 'Page &P of &N';
+  sheet.headerFooter.oddFooter = t('Page &P of &N');
   // Without lessons, the chart consists of one narrow empty column.
   if (allLessons(project).length === 0) sheet.getColumn(firstLessonColumn).width = 6.5;
 }

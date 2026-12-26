@@ -1,3 +1,5 @@
+import type { Text } from '../language/language';
+
 /** Colours of the schedule, taken from the reference workbook. */
 export const COLOURS = {
   planned: 'FABF8F',
@@ -24,7 +26,7 @@ export const LAYOUT = {
 };
 
 /** The columns to the left of the chart, in order. */
-export const COLUMNS = [
+export const COLUMNS: { heading: Text; width: number }[] = [
   { heading: 'Phase', width: 15 },
   { heading: 'ID', width: 7 },
   { heading: 'Activity', width: 36 },
