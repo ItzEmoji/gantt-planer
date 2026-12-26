@@ -1,0 +1,229 @@
+/*
+ * Colours. The first group comes from the reference workbook, so that the screen
+ * and the Excel file look related.
+ */
+:root {
+  --planned: #fabf8f;
+  --planned-edge: #c4742f;
+  --actual: #7f7f7f;
+  --actual-edge: #4d4d4d;
+  --milestone: #548235;
+  --phase: #ddebf7;
+  --heading: #d9d9d9;
+  --input: #fff2cc;
+  --within: #c6efce;
+  --over: #ffc7ce;
+
+  --text: #1d2733;
+  --muted: #55606e;
+  --line: #d3d9e0;
+  --strong-line: #97a3b0;
+  --page: #f4f6f8;
+  --surface: #ffffff;
+  --brand: #1f4e79;
+  --brand-dark: #163a5a;
+
+  color: var(--text);
+  background: var(--page);
+  font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ controls */
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--strong-line);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--phase);
+}
+
+button:disabled {
+  color: #6b7480;
+  background: transparent;
+  border-color: var(--line);
+  cursor: default;
+}
+
+button.primary {
+  color: #ffffff;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+button.quiet {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+
+input:not([type='checkbox']),
+select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--strong-line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+/* ------------------------------------------------------------ messages */
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--strong-line);
+}
+
+.notice.info {
+  background: var(--within);
+}
+
+.notice.problem {
+  background: var(--over);
+}
+
+/* ------------------------------------------------------------ start screen */
+
+.start {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 12vh 1.5rem 2rem;
+}
+
+.start h1 {
+  font-size: 2rem;
+  color: var(--brand-dark);
+}
+
+.start .lead {
+  margin: 0.5rem 0 2rem;
+  font-size: 1.1rem;
+}
+
+.choices {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.choice {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.25rem;
+  text-align: left;
+  border-left: 6px solid var(--planned);
+}
+
+.choice span,
+.hint {
+  color: var(--muted);
+}
+
+.start .hint {
+  margin-top: 1.5rem;
+}
+
+/* ------------------------------------------------------------ frame */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--strong-line);
+}
+
+.top h1 {
+  overflow: hidden;
+  max-width: 24rem;
+  font-size: 1.1rem;
+  color: var(--brand-dark);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.top nav button {
+  border-color: transparent;
+}
+
+.top nav button[aria-current] {
+  font-weight: 600;
+  background: var(--phase);
+  border-color: var(--brand);
+}
+
+.top .actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.top button {
+  white-space: nowrap;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1rem 1.25rem;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 1.25rem;
+  font-size: 0.87rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
