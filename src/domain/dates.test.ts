@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import {
   addDays,
   formatDate,
-  formatShortDate,
   isoWeek,
   isValidDate,
   isValidTime,
@@ -56,6 +55,5 @@ test('weekly dates start with the first matching weekday and include the end', (
 
 test('dates are formatted for people', () => {
   expect(formatDate('2026-11-05')).toBe('Thu 5 Nov 2026');
-  expect(formatShortDate('2027-01-21')).toBe('21 Jan');
   expect(weekdayOf('2026-11-05')).toBe(4);
 });

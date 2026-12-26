@@ -11,6 +11,7 @@ import {
   type Project,
   type WorkingDay,
 } from '../domain/types';
+import { t } from '../language/language';
 import {
   ACTUAL_MARKER,
   ANY_SECTION,
@@ -68,8 +69,9 @@ export async function importExcel(data: ArrayBuffer): Promise<ImportResult> {
     await workbook.xlsx.load(data);
   } catch {
     throw new FileError(
-      'This file is not a readable Excel file. It may be damaged, protected by a password or ' +
-        'saved in the old .xls format. Open it in Excel, save it as .xlsx and try again.',
+      t(
+        'This file is not a readable Excel file. It may be damaged, protected by a password or saved in the old .xls format. Open it in Excel, save it as .xlsx and try again.',
+      ),
     );
   }
 
@@ -170,9 +172,9 @@ function findSchedule(workbook: ExcelJS.Workbook): Source {
     return { sheet, rows, columns, details, firstActivityRow: firstPlannedRow, endRow, notes: [] };
   }
   throw new FileError(
-    'This file has no column called "Activity" or "Aktivität" next to a "Planned / Actual" ' +
-      'column. Check that you selected a schedule exported from this application or the ' +
-      'IPERKA template.',
+    t(
+      'This file has no column called "Activity" or "Aktivität" next to a "Planned / Actual" column. Check that you selected a schedule exported from this application or the IPERKA template.',
+    ),
   );
 }
 
@@ -221,7 +223,7 @@ function findSection({ sheet, rows, columns, endRow }: Source, heading: RegExp) 
 // ---------------------------------------------------------------- general values
 
 function readTitle({ sheet }: Source): string {
-  return textAt(sheet, 1, 1) || 'Imported schedule';
+  return textAt(sheet, 1, 1) || t('Imported schedule');
 }
 
 function readHoursPerLesson({ sheet, columns, firstActivityRow, notes }: Source): number {
@@ -238,7 +240,7 @@ function readHoursPerLesson({ sheet, columns, firstActivityRow, notes }: Source)
   // The template keeps this value in H2, whatever the label next to it says.
   const fallback = contentOf(sheet.getCell('H2'));
   if (typeof fallback === 'number' && fallback > 0 && fallback <= 24) return fallback;
-  notes.push('The hours per lesson were not found. 0.75 hours (45 minutes) are used.');
+  notes.push(t('The hours per lesson were not found. 0.75 hours (45 minutes) are used.'));
   return DEFAULT_HOURS_PER_LESSON;
 }
 
@@ -258,7 +260,7 @@ function readDays(source: Source, project: Project): LessonColumn[] {
     (row) => chartColumns.filter((column) => timeAt(sheet, row, column)).length,
   );
   if (!dateRow || !timeRow) {
-    notes.push('No working days were found. Add them in the settings.');
+    notes.push(t('No working days were found. Add them in the settings.'));
     return [];
   }
 
@@ -348,10 +350,17 @@ function readActivities(source: Source, project: Project, lessons: LessonColumn[
       emptyPairs += 1;
       continue;
     }
-    const title = name || `The activity in row ${row}`;
-    if (name === '') notes.push(`${title} has marked lessons but no name. It was imported.`);
-    if (!hasActualRow) notes.push(`${title}: the row for the actual lessons is missing.`);
-    if (!phase) notes.push(`${title}: the phase is unknown. It was added to Administration.`);
+    const title = name || t('The activity in row {row}', { row });
+    if (name === '')
+      notes.push(
+        t('{activity} has marked lessons but no name. It was imported.', { activity: title }),
+      );
+    if (!hasActualRow)
+      notes.push(t('{activity}: the row for the actual lessons is missing.', { activity: title }));
+    if (!phase)
+      notes.push(
+        t('{activity}: the phase is unknown. It was added to Administration.', { activity: title }),
+      );
 
     found.push({
       activity: {
@@ -388,8 +397,10 @@ function readActivities(source: Source, project: Project, lessons: LessonColumn[
     if (first) activity.responsible = EVERYONE_LABEL.test(first) ? EVERYONE : toPersonId(first);
     if (others.length > 0) {
       notes.push(
-        `${activity.name}: several people are responsible. ${first ?? ''} was kept, and the ` +
-          'others became contributors.',
+        t(
+          '{activity}: several people are responsible. {person} was kept, and the others became contributors.',
+          { activity: activity.name, person: first ?? '' },
+        ),
       );
     }
     const ids = [...others, ...contributors].flatMap((name) =>
@@ -401,12 +412,19 @@ function readActivities(source: Source, project: Project, lessons: LessonColumn[
 
   if (emptyPairs > 0) {
     notes.push(
-      `${emptyPairs} empty activity ${emptyPairs === 1 ? 'row was' : 'rows were'} skipped.`,
+      t(
+        emptyPairs === 1
+          ? '{count} empty activity row was skipped.'
+          : '{count} empty activity rows were skipped.',
+        { count: emptyPairs },
+      ),
     );
   }
   if (addedPeople.length > 0) {
     notes.push(
-      `Added to the team, because they appear only in activities: ${addedPeople.join(', ')}.`,
+      t('Added to the team, because they appear only in activities: {people}.', {
+        people: addedPeople.join(', '),
+      }),
     );
   }
 }
@@ -430,7 +448,9 @@ function readMarks({ sheet, notes }: Source, row: number, lessons: LessonColumn[
       if (text === '' || text === '0') return false;
       if (text.toLowerCase() === 'x') return true;
       const { address } = sheet.getCell(row, column);
-      notes.push(`Cell ${address} contains "${text}" instead of an x. It was ignored.`);
+      notes.push(
+        t('Cell {address} contains "{text}" instead of an x. It was ignored.', { address, text }),
+      );
       return false;
     })
     .map(({ lessonId }) => lessonId);
@@ -464,19 +484,23 @@ function readMilestones(source: Source, project: Project, lessons: LessonColumn[
       listed.find((entry) => entry.code !== '' && entry.code === code.toLowerCase())?.name ||
       heading ||
       listed[count - 1]?.name;
-    if (!name) notes.push(`Milestone ${count} has no name. Rename it in the settings.`);
+    if (!name)
+      notes.push(
+        t('Milestone {number} has no name. Rename it in the settings.', { number: count }),
+      );
 
     const before = lessons.filter((lesson) => lesson.column < column).at(-1);
     if (!before) {
-      const day = project.days.find((item) => item.id === first.dayId);
       notes.push(
-        `${name ?? `Milestone ${count}`} stands before the first day. It was moved after ` +
-          `${day ? formatDate(day.date) : 'that day'}.`,
+        t('{milestone} stands before the first day. It was moved after {date}.', {
+          milestone: name ?? t('Milestone {number}', { number: count }),
+          date: formatDate(project.days.find((day) => day.id === first.dayId)?.date ?? ''),
+        }),
       );
     }
     project.milestones.push({
       id: createId(),
-      name: name ?? `Milestone ${count}`,
+      name: name ?? t('Milestone {number}', { number: count }),
       afterDayId: (before ?? first).dayId,
     });
   }

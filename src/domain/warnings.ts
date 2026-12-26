@@ -1,3 +1,4 @@
+import { t } from '../language/language';
 import { availableOnDay, dayHours, formatHours, isInvolved } from './calculations';
 import { formatDate } from './dates';
 import type { Project } from './types';
@@ -25,7 +26,7 @@ export function findWarnings(project: Project): Warning[] {
 }
 
 function describeActivity({ label, name }: { label: string; name: string }): string {
-  return [label, name || 'Activity without a name'].filter(Boolean).join(' ');
+  return [label, name || t('Activity without a name')].filter(Boolean).join(' ');
 }
 
 function overbookedDays(project: Project): Warning[] {
@@ -36,9 +37,11 @@ function overbookedDays(project: Project): Warning[] {
     if (planned <= available + 1e-9) return [];
     return {
       kind: 'day-overbooked' as const,
-      message:
-        `${formatDate(day.date)}: ${formatHours(planned)} h are planned, ` +
-        `but the team has only ${formatHours(available)} h.`,
+      message: t('{date}: {planned} h are planned, but the team has only {available} h.', {
+        date: formatDate(day.date),
+        planned: formatHours(planned),
+        available: formatHours(available),
+      }),
       activityIds: [],
     };
   });
@@ -54,9 +57,16 @@ function doubleBookedPeople(project: Project): Warning[] {
         if (sameTime.length < 2) continue;
         warnings.push({
           kind: 'person-double-booked',
-          message:
-            `${person.name} is planned for ${sameTime.length} activities at the same time on ` +
-            `${formatDate(day.date)}, ${lesson.start}: ${sameTime.map(describeActivity).join(', ')}.`,
+          message: t(
+            '{person} is planned for {count} activities at the same time on {date}, {time}: {activities}.',
+            {
+              person: person.name,
+              count: sameTime.length,
+              date: formatDate(day.date),
+              time: lesson.start,
+              activities: sameTime.map(describeActivity).join(', '),
+            },
+          ),
           activityIds: sameTime.map((activity) => activity.id),
         });
       }
@@ -70,7 +80,7 @@ function activitiesWithoutResponsible(project: Project): Warning[] {
     .filter((activity) => activity.responsible === null)
     .map((activity) => ({
       kind: 'no-responsible',
-      message: `${describeActivity(activity)}: nobody is responsible.`,
+      message: t('{activity}: nobody is responsible.', { activity: describeActivity(activity) }),
       activityIds: [activity.id],
     }));
 }
@@ -82,7 +92,10 @@ function activitiesOverPlan(project: Project): Warning[] {
       const extra = (activity.actual.length - activity.planned.length) * project.hoursPerLesson;
       return {
         kind: 'over-plan',
-        message: `${describeActivity(activity)}: took ${formatHours(extra)} h per person longer than planned.`,
+        message: t('{activity}: took {hours} h per person longer than planned.', {
+          activity: describeActivity(activity),
+          hours: formatHours(extra),
+        }),
         activityIds: [activity.id],
       };
     });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Project } from '../domain/types';
+import type { Text } from '../language/language';
 import { recordChange, redo, startHistory, undo, type History } from './history';
 import { loadFromBrowser, saveToBrowser, type ProjectStorage } from './storage';
 
@@ -10,9 +11,9 @@ export interface ProjectControls {
   canUndo: boolean;
   canRedo: boolean;
   /** A message when the automatic copy in the browser could not be saved. */
-  saveProblem: string | null;
+  saveProblem: Text | null;
   /** A message when the copy from the last visit could not be read. */
-  loadProblem: string | null;
+  loadProblem: Text | null;
   /** Applies one change. The function receives the current project. */
   change: (edit: (project: Project) => Project) => void;
   /** Replaces the whole project. This can be undone like any other change. */
@@ -36,7 +37,7 @@ export function useProject(): ProjectControls {
   const [history, setHistory] = useState<History | null>(() =>
     saved.project ? startHistory(saved.project) : null,
   );
-  const [saveProblem, setSaveProblem] = useState<string | null>(null);
+  const [saveProblem, setSaveProblem] = useState<Text | null>(null);
 
   function show(next: History) {
     if (next === history) return;

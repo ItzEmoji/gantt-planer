@@ -1,6 +1,7 @@
 import { createId } from './ids';
 import { nextLabel } from './phases';
 import type { Activity, PhaseId, Project } from './types';
+import { t } from '../language/language';
 
 /*
  * Every function in this file returns a changed copy and leaves the original
@@ -46,7 +47,7 @@ export function duplicateActivity(project: Project, id: string): Project {
     ...original,
     id: createId(),
     label: nextLabel(project.activities, original.phase),
-    name: `${original.name} (copy)`,
+    name: t('{name} (copy)', { name: original.name }),
     // The copied work has not been done yet.
     actual: [],
   };

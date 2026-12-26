@@ -1,4 +1,5 @@
 import type { Project } from '../domain/types';
+import type { Text } from '../language/language';
 import { parseProject, serializeProject } from '../files/projectFile';
 
 const KEY = 'iperka-schedule-planner.project';
@@ -10,20 +11,17 @@ export type ProjectStorage = Pick<Storage, 'getItem' | 'setItem'>;
 /** The project from the last visit, or a message if it could not be read. */
 export interface SavedProject {
   project: Project | null;
-  problem: string | null;
+  problem: Text | null;
 }
 
 /** Saves the project in the browser. Returns a message if that fails. */
-export function saveToBrowser(storage: ProjectStorage, project: Project): string | null {
+export function saveToBrowser(storage: ProjectStorage, project: Project): Text | null {
   try {
     storage.setItem(KEY, serializeProject(project));
     return null;
   } catch {
     // The storage can be full, or switched off in the settings of the browser.
-    return (
-      'Your changes could not be saved in this browser. The storage may be full or blocked. ' +
-      'Save a project file now, so that you do not lose your work.'
-    );
+    return 'Your changes could not be saved in this browser. The storage may be full or blocked. Save a project file now, so that you do not lose your work.';
   }
 }
 
@@ -38,8 +36,7 @@ export function loadFromBrowser(storage: ProjectStorage): SavedProject {
     return {
       project: null,
       problem:
-        'The project saved in this browser could not be read. ' +
-        'Open your last project file to continue.',
+        'The project saved in this browser could not be read. Open your last project file to continue.',
     };
   }
 }
