@@ -16,6 +16,7 @@ have to hand in a schedule.
 - **Warnings:** full days, people with two activities at once, missing responsibility
 - **Excel export:** a formatted schedule with formulas that still calculate in Excel
 - **Excel import:** with a preview, also for the original German template
+- **English and German:** change the language at any time
 - **Undo** for every change, and automatic saving in the browser
 - **Private:** works offline once it has loaded and never sends your data anywhere
 
@@ -72,6 +73,7 @@ publish it on Cloudflare.
 src/domain/   data, rules and calculations, without any user interface
 src/files/    project file (JSON) and Excel
 src/state/    current project, undo and automatic saving
+src/language/ texts in English and German
 src/ui/       everything you see
 tests/        browser tests and tests about the whole project
 docs/         documentation

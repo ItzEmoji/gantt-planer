@@ -6,6 +6,10 @@ screen. Its people are invented.
 
 ![The schedule of the demo project](images/schedule.png)
 
+The interface is available in English and German. Choose **Deutsch** or **English** on the
+start screen, or at the bottom right of every page. Text that you typed yourself, the demo
+project you already opened and the exported Excel file do not change.
+
 ## 1. Create a project
 
 1. Open the application and choose **Create an empty project**. The **Settings** open.
@@ -107,6 +111,9 @@ select this file.
 (Ctrl + Y) repeats it. Both work until you close or reload the page.
 
 ## Common problems
+
+**The date fields show month and day in the wrong order.** Your browser decides this. Change
+the language in the settings of the browser, not in the application.
 
 **I cannot mark any lessons.** The project has no working days yet. Add them in the
 settings.
