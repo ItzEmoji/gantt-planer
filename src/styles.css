@@ -227,3 +227,245 @@ select {
   background: var(--surface);
   border-top: 1px solid var(--line);
 }
+
+/* ------------------------------------------------------------ Gantt chart */
+
+.content.schedule {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.gantt {
+  --activity-width: 19rem;
+  --lane-width: 8.2rem;
+  --header-row: 1.6rem;
+
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Keeps a focused cell from hiding behind the parts that stay in place. */
+  scroll-padding: calc(3 * var(--header-row) + 4px) 1rem 1rem
+    calc(var(--activity-width) + var(--lane-width) + 8px);
+}
+
+.gantt table {
+  width: max-content;
+  table-layout: fixed;
+  border-spacing: 0;
+  background: var(--surface);
+  user-select: none;
+}
+
+.gantt col.activity-column {
+  width: var(--activity-width);
+}
+
+.gantt col.lane-column {
+  width: var(--lane-width);
+}
+
+.gantt col.lesson-column {
+  width: 2.75rem;
+}
+
+.gantt col.milestone-column {
+  width: 1.8rem;
+}
+
+.gantt th,
+.gantt td {
+  height: 1.5rem;
+  padding: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+
+/* The header stays visible while scrolling down. */
+.gantt thead th {
+  position: sticky;
+  z-index: 2;
+  height: var(--header-row);
+  font-size: 0.8rem;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--heading);
+}
+
+.gantt thead tr:nth-child(1) th {
+  top: 0;
+  font-weight: 600;
+}
+
+.gantt thead tr:nth-child(2) th {
+  top: var(--header-row);
+}
+
+.gantt thead tr:nth-child(3) th {
+  top: calc(2 * var(--header-row));
+  border-bottom-color: var(--strong-line);
+}
+
+/* The first two columns stay visible while scrolling sideways. */
+.gantt th.activity-column {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  text-align: left;
+}
+
+.gantt th.lane-column,
+.gantt td.lane-column {
+  position: sticky;
+  z-index: 1;
+  left: var(--activity-width);
+  padding: 0 0.5rem;
+  border-right: 2px solid var(--strong-line);
+}
+
+.gantt thead th.activity-column,
+.gantt thead th.lane-column {
+  z-index: 3;
+  padding: 0 0.75rem;
+  white-space: normal;
+}
+
+.gantt tbody th {
+  background: var(--surface);
+}
+
+.gantt .phase th,
+.gantt .phase td {
+  height: 1.8rem;
+  background: var(--phase);
+}
+
+.gantt .phase th {
+  padding: 0 0.75rem;
+  font-weight: 600;
+}
+
+.gantt .phase .lane-column {
+  font-size: 0.8rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.gantt tbody .lane-column {
+  font-size: 0.8rem;
+}
+
+.gantt tbody th.lane-column {
+  text-align: left;
+}
+
+.gantt tbody th.lane-column span:last-child {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gantt tr.actual > * {
+  border-bottom-color: var(--strong-line);
+}
+
+.gantt th[rowspan='2'] {
+  border-bottom-color: var(--strong-line);
+}
+
+.activity {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  align-items: center;
+  padding: 0 0.5rem 0 0.75rem;
+}
+
+.activity .label {
+  color: var(--muted);
+}
+
+.activity .name,
+.activity .people {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity .name {
+  font-weight: 500;
+}
+
+.activity .people {
+  grid-column: 2;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.gantt .day-start {
+  border-left: 1px solid var(--strong-line);
+}
+
+.gantt td.lesson {
+  cursor: pointer;
+}
+
+.gantt td.lesson:hover {
+  background: var(--input);
+}
+
+.gantt td.lesson:focus-visible {
+  outline-offset: -3px;
+}
+
+.bar {
+  height: 0.95rem;
+  /* Covers the line between two lessons, so that they form one bar. */
+  margin-right: -1px;
+  pointer-events: none;
+}
+
+.bar.starts {
+  margin-left: 3px;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+
+.bar.ends {
+  margin-right: 3px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+.planned .bar {
+  background: var(--planned);
+  box-shadow: inset 0 -2px var(--planned-edge);
+}
+
+.actual .bar {
+  background: var(--actual);
+  box-shadow: inset 0 -2px var(--actual-edge);
+}
+
+.gantt thead th.milestone,
+.gantt .phase td.milestone {
+  padding: 0;
+  color: #ffffff;
+  text-align: center;
+  vertical-align: top;
+  background: var(--milestone);
+}
+
+.gantt td.milestone span {
+  position: sticky;
+  top: calc(3 * var(--header-row) + 0.5rem);
+  display: inline-block;
+  max-height: 60vh;
+  overflow: hidden;
+  padding-top: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
