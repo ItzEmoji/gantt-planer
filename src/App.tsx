@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Project } from './domain/types';
 import { useProject } from './state/useProject';
-import { GanttChart } from './ui/gantt/GanttChart';
 import { Notice } from './ui/Notice';
+import { ScheduleView } from './ui/ScheduleView';
 import { StartScreen } from './ui/StartScreen';
 
 const VIEWS = ['Schedule', 'Summary', 'Settings'] as const;
@@ -73,9 +73,11 @@ export function App() {
       </header>
       {controls.saveProblem && <Notice message={{ kind: 'problem', text: controls.saveProblem }} />}
       {view === 'Schedule' ? (
-        <main className="content schedule">
-          <GanttChart project={project} change={controls.change} />
-        </main>
+        <ScheduleView
+          project={project}
+          change={controls.change}
+          onOpenSettings={() => setView('Settings')}
+        />
       ) : (
         <main className="content">
           <h2>{view}</h2>
