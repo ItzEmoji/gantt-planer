@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
+import { createEmptyProject } from './domain/project';
 import type { Project } from './domain/types';
+import { downloadExcelFile, downloadProjectFile } from './files/download';
+import { FileError } from './files/fileError';
+import { openFile, type OpenedFile } from './files/openFile';
 import { useProject } from './state/useProject';
-import { Notice } from './ui/Notice';
+import { ConfirmDialog } from './ui/ConfirmDialog';
+import { ImportPreview } from './ui/ImportPreview';
+import { Notice, type Message } from './ui/Notice';
+import { OpenFileButton } from './ui/OpenFileButton';
 import { ScheduleView } from './ui/ScheduleView';
 import { SettingsView } from './ui/settings/SettingsView';
 import { StartScreen } from './ui/StartScreen';
@@ -15,6 +22,10 @@ export function App() {
   const controls = useProject();
   const { project, undo, redo } = controls;
   const [view, setView] = useState<View>('Schedule');
+  const [message, setMessage] = useState<Message | null>(null);
+  /** A file that was read and waits for the confirmation of the user. */
+  const [opened, setOpened] = useState<OpenedFile | null>(null);
+  const [isStartingNew, setIsStartingNew] = useState(false);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -33,9 +44,52 @@ export function App() {
 
   function start(newProject: Project) {
     controls.replace(newProject);
+    setMessage(null);
+    setOpened(null);
+    setIsStartingNew(false);
     // An empty project needs people and days first.
     setView(newProject.days.length === 0 ? 'Settings' : 'Schedule');
   }
+
+  async function readFile(file: File) {
+    setMessage(null);
+    try {
+      setOpened(await openFile(file));
+    } catch (error) {
+      const text =
+        error instanceof FileError
+          ? error.message
+          : 'The file could not be read. Check that it still exists and try again.';
+      setMessage({ kind: 'problem', text });
+    }
+  }
+
+  async function download(save: (project: Project) => string | Promise<string>) {
+    if (!project) return;
+    try {
+      const name = await save(project);
+      setMessage({ kind: 'info', text: `“${name}” is in your download folder.` });
+    } catch {
+      setMessage({
+        kind: 'problem',
+        text: 'The file could not be created. Your project is unchanged. Please try again.',
+      });
+    }
+  }
+
+  const fileFeedback = (
+    <>
+      {message && <Notice message={message} onClose={() => setMessage(null)} />}
+      {opened && (
+        <ImportPreview
+          file={opened}
+          replaces={project !== null}
+          onImport={() => start(opened.project)}
+          onClose={() => setOpened(null)}
+        />
+      )}
+    </>
+  );
 
   if (!project) {
     return (
@@ -43,7 +97,8 @@ export function App() {
         {controls.loadProblem && (
           <Notice message={{ kind: 'problem', text: controls.loadProblem }} />
         )}
-        <StartScreen onStart={start} />
+        {fileFeedback}
+        <StartScreen onStart={start} onFile={(file) => void readFile(file)} />
       </>
     );
   }
@@ -65,6 +120,21 @@ export function App() {
           ))}
         </nav>
         <div className="actions">
+          <button type="button" onClick={() => setIsStartingNew(true)}>
+            New
+          </button>
+          <OpenFileButton onFile={(file) => void readFile(file)}>Open</OpenFileButton>
+          <button type="button" onClick={() => void download(downloadProjectFile)}>
+            Save project file
+          </button>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => void download(downloadExcelFile)}
+          >
+            Export Excel
+          </button>
+          <span className="separator" />
           <button type="button" onClick={undo} disabled={!controls.canUndo} title="Ctrl + Z">
             Undo
           </button>
@@ -74,6 +144,16 @@ export function App() {
         </div>
       </header>
       {controls.saveProblem && <Notice message={{ kind: 'problem', text: controls.saveProblem }} />}
+      {fileFeedback}
+      {isStartingNew && (
+        <ConfirmDialog
+          title="Start a new project?"
+          text="An empty project replaces your current one. Save a project file first if you still need it."
+          confirmLabel="Start new project"
+          onConfirm={() => start(createEmptyProject())}
+          onClose={() => setIsStartingNew(false)}
+        />
+      )}
       {view === 'Schedule' ? (
         <ScheduleView
           project={project}
