@@ -18,6 +18,7 @@ import {
 } from '../../domain/editActivities';
 import { PHASES } from '../../domain/phases';
 import { EVERYONE, type Activity, type PhaseId, type Project } from '../../domain/types';
+import { findWarnings } from '../../domain/warnings';
 import { barShape, buildTimeline, type Segment, type TimelineLesson } from './timeline';
 
 const LANES: { id: Lane; name: string }[] = [
@@ -53,6 +54,7 @@ export function GanttChart({ project, change, onAdd, onEdit }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [active, setActive] = useState<Position>({ row: 0, lesson: 0 });
   const table = useRef<HTMLTableElement>(null);
+  const warnings = findWarnings(project);
 
   const timeline = buildTimeline(project);
   const lessons = timeline.flatMap((segment) => (segment.kind === 'day' ? segment.lessons : []));
@@ -231,6 +233,9 @@ export function GanttChart({ project, change, onAdd, onEdit }: Props) {
                               activity={activity}
                               change={change}
                               onEdit={onEdit}
+                              warnings={warnings
+                                .filter((warning) => warning.activityIds.includes(activity.id))
+                                .map((warning) => warning.message)}
                             />
                           </th>
                         )}
@@ -323,10 +328,12 @@ interface ActivityCellProps {
   activity: Activity;
   change: Props['change'];
   onEdit: Props['onEdit'];
+  /** Messages about this activity. */
+  warnings: string[];
 }
 
 /** Visible ID, name and people of an activity, with buttons to change it. */
-function ActivityCell({ project, activity, change, onEdit }: ActivityCellProps) {
+function ActivityCell({ project, activity, change, onEdit, warnings }: ActivityCellProps) {
   const people = describePeople(project, activity);
   const name = activity.name || 'Activity without a name';
   const siblings = activitiesOf(project, activity.phase);
@@ -368,6 +375,16 @@ function ActivityCell({ project, activity, change, onEdit }: ActivityCellProps) 
         {name}
       </button>
       <div className="second-line">
+        {warnings.length > 0 && (
+          <span
+            className="warning-sign"
+            role="img"
+            title={warnings.join('\n')}
+            aria-label={`Warning: ${warnings.join(' ')}`}
+          >
+            ⚠
+          </span>
+        )}
         <span className="people" title={people}>
           {people}
         </span>

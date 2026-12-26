@@ -12,6 +12,8 @@ test('totals and warnings follow every marked lesson', async ({ page }) => {
     .click();
   await expect(page.locator('.totals-bar').getByText('58.5 h')).toBeVisible();
 
+  await expect(page.getByRole('img', { name: /^Warning: Mia Sample is planned/ })).toHaveCount(2);
+
   await page.getByRole('button', { name: /warnings/ }).click();
   await expect(page.getByText(/^Mia Sample is planned for 2 activities/)).toBeVisible();
   await expect(page.getByText(/^Thu 5 Nov 2026: 9.75 h are planned/)).toBeVisible();

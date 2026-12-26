@@ -22,7 +22,7 @@ export function GeneralSettings({ project, change }: SettingsProps) {
       <div className="field-row">
         <CommitInput
           label="Title"
-          size={42}
+          size={34}
           value={project.title}
           onCommit={(title) => {
             change((current) => ({ ...current, title: title.trim() }));
