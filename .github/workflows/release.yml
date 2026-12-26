@@ -46,6 +46,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag_name }}
         run: |
-          cp LICENSE dist/
           (cd dist && zip -r "../iperka-schedule-planner-$TAG.zip" .)
           gh release upload "$TAG" "iperka-schedule-planner-$TAG.zip"

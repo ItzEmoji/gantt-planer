@@ -6,10 +6,11 @@ import { OpenFileButton } from './OpenFileButton';
 interface Props {
   onStart: (project: Project) => void;
   onFile: (file: File) => void;
+  onAbout: () => void;
 }
 
 /** The first page, shown until there is a project. */
-export function StartScreen({ onStart, onFile }: Props) {
+export function StartScreen({ onStart, onFile, onAbout }: Props) {
   return (
     <main className="start">
       <h1>IPERKA Schedule Planner</h1>
@@ -32,6 +33,9 @@ export function StartScreen({ onStart, onFile }: Props) {
         </button>
       </div>
       <p className="hint">Your data stays in this browser. Nothing is sent to a server.</p>
+      <button type="button" className="quiet" onClick={onAbout}>
+        About
+      </button>
     </main>
   );
 }
