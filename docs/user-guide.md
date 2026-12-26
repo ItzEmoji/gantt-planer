@@ -6,9 +6,10 @@ screen. Its people are invented.
 
 ![The schedule of the demo project](images/schedule.png)
 
-The interface is available in English and German. Choose **Deutsch** or **English** on the
-start screen, or at the bottom right of every page. Text that you typed yourself, the demo
-project you already opened and the exported Excel file do not change.
+The application starts in German. Choose **English** or **Deutsch** on the start screen,
+or at the bottom right of every page, to change the language. This guide uses the English
+names. The exported Excel file uses the same language. Text that you typed yourself and a
+demo project that is already open do not change.
 
 ## 1. Create a project
 
@@ -85,8 +86,9 @@ a warning has the sign ⚠ in the chart. Warnings never stop you.
 
 ## 8. Export the Excel file
 
-Choose **Export Excel**. The file is saved in your download folder. It contains
-formulas, so the hours change when somebody edits an `x` in Excel.
+Choose **Export Excel**. The file is saved in your download folder. Its labels are in the
+language that you use at that moment. It contains formulas, so the hours change when
+somebody edits an `x` in Excel.
 
 ## Save a backup
 

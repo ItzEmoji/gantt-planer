@@ -16,7 +16,7 @@ have to hand in a schedule.
 - **Warnings:** full days, people with two activities at once, missing responsibility
 - **Excel export:** a formatted schedule with formulas that still calculate in Excel
 - **Excel import:** with a preview, also for the original German template
-- **English and German:** change the language at any time
+- **German and English:** for the application and the exported Excel file
 - **Undo** for every change, and automatic saving in the browser
 - **Private:** works offline once it has loaded and never sends your data anywhere
 

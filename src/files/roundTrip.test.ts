@@ -1,9 +1,10 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { createDemoProject } from '../domain/demo';
 import { PHASES } from '../domain/phases';
 import { createDay, createEmptyProject } from '../domain/project';
 import { testActivity, testProject } from '../domain/testing';
 import { EVERYONE, type Project } from '../domain/types';
+import { setLanguage } from '../language/language';
 import { exportExcel } from './excelExport';
 import { importExcel } from './excelImport';
 
@@ -66,13 +67,26 @@ unusual.milestones = [
   { id: 'm3', name: 'M3', afterDayId: 'd2' },
 ];
 
-describe('exporting to Excel and importing again preserves', () => {
-  test.each([
-    ['the demo project', createDemoProject()],
-    ['unusual texts, times and milestones', unusual],
-    ['an empty project', createEmptyProject('Nothing here yet')],
-  ])('%s', async (_name, project) => {
-    const { project: imported } = await importExcel(await exportExcel(project));
-    expect(describeProject(imported)).toEqual(describeProject(project));
-  });
+afterEach(() => {
+  setLanguage('en');
 });
+
+describe.each(['en', 'de'] as const)(
+  'exporting to Excel (%s) and importing again preserves',
+  (language) => {
+    test.each([
+      ['the demo project', createDemoProject()],
+      ['unusual texts, times and milestones', unusual],
+      ['an empty project', createEmptyProject('Nothing here yet')],
+    ])('%s', async (_name, project) => {
+      setLanguage(language);
+      const file = await exportExcel(project);
+      // The language can change between the export and the import.
+      setLanguage('en');
+      const { project: imported, notes } = await importExcel(file);
+      // Only a project without days gives a note, which says exactly that.
+      expect(notes).toHaveLength(project.days.length === 0 ? 1 : 0);
+      expect(describeProject(imported)).toEqual(describeProject(project));
+    });
+  },
+);

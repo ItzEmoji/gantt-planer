@@ -2,21 +2,25 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { GERMAN } from '../../src/language/german';
 
-test('the language can be changed and is remembered', async ({ page }) => {
+// A first visit, without a saved language. The browser of the tests is English.
+test.use({ storageState: { cookies: [], origins: [] } });
+
+test('starts in German, and remembers a change to English', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Deutsch' }).click();
   await expect(page.getByRole('heading', { name: 'IPERKA-Zeitplaner' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await page.reload();
   await page.getByRole('button', { name: 'Demoprojekt laden' }).click();
   await expect(page.getByText('Do 5.11.2026', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByText('Thu 5 Nov 2026', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Thu 5 Nov 2026', { exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: 'Deutsch' }).click();
+  await expect(page.getByText('Do 5.11.2026', { exact: true })).toBeVisible();
 });
 
-test.describe('in a German browser', () => {
-  test.use({ locale: 'de-CH' });
-
+test.describe('in German', () => {
   test('every view is in German and accessible', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Demoprojekt laden' }).click();

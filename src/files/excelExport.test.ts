@@ -1,17 +1,19 @@
 import ExcelJS, { type Worksheet } from 'exceljs';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { totalHours } from '../domain/calculations';
 import { createDemoProject } from '../domain/demo';
 import { createEmptyProject } from '../domain/project';
 import { testActivity, testProject } from '../domain/testing';
 import { EVERYONE, type Project } from '../domain/types';
+import { GERMAN } from '../language/german';
+import { setLanguage } from '../language/language';
 import { exportExcel } from './excelExport';
 
 /** Exports a project and reads the file again, like Excel would. */
-async function exportAndRead(project: Project): Promise<Worksheet> {
+async function exportAndRead(project: Project, sheetName = 'Schedule'): Promise<Worksheet> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(await exportExcel(project));
-  const sheet = workbook.getWorksheet('Schedule');
+  const sheet = workbook.getWorksheet(sheetName);
   if (!sheet) throw new Error('The sheet is missing.');
   return sheet;
 }
@@ -157,4 +159,33 @@ test('the total of the demo project matches the application', async () => {
   const demo = createDemoProject();
   const sheet = await exportAndRead(demo);
   expect(sheet.getCell(rowOf(sheet, 'Total team hours'), 8).result).toBe(totalHours(demo).planned);
+});
+
+describe('in German', () => {
+  afterEach(() => {
+    setLanguage('en');
+  });
+
+  test('every label and every formula is in German', async () => {
+    const english = await exportAndRead(project);
+    setLanguage('de');
+    const german = await exportAndRead(project, 'Zeitplan');
+    expect(german.getCell('G3').value).toBe('Soll / Ist');
+    expect(german.getCell('A7').value).toBe('Informieren');
+    expect([german.getCell('G7').value, german.getCell('G8').value]).toEqual(['Soll', 'Ist']);
+    expect(german.getCell('K3').numFmt).toBe('"KW "0');
+    expect(german.getCell('K4').numFmt).toBe('[$-807]ddd d.m.yyyy');
+
+    const words = Object.entries(GERMAN).filter(([text, translation]) => text !== translation);
+    const labels = new Set(words.map(([text]) => text));
+    english.eachRow((row, rowNumber) => {
+      row.eachCell((cell, column) => {
+        const other = german.getCell(rowNumber, column);
+        // The numbers are the same, and no English label is left.
+        if (typeof cell.result === 'number') expect(other.result).toBe(cell.result);
+        if (typeof other.value === 'string') expect(labels).not.toContain(other.value);
+        expect(other.formula ?? '').not.toMatch(/"(Planned|Actual|Everyone)"/);
+      });
+    });
+  });
 });

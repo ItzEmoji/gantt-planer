@@ -1,4 +1,5 @@
 import type { Project } from '../domain/types';
+import { t } from '../language/language';
 import { exportExcel } from './excelExport';
 import { serializeProject } from './projectFile';
 
@@ -11,7 +12,7 @@ export function toFileName(title: string): string {
     .slice(0, 80)
     // Windows does not accept a full stop at the end.
     .replace(/[. ]+$/, '');
-  return name || 'schedule';
+  return name || t('Schedule').toLowerCase();
 }
 
 /** Saves the project as a file in the download folder. */

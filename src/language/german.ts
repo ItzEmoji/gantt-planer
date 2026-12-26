@@ -278,6 +278,29 @@ export const GERMAN = {
   '{milestone} stands before the first day. It was moved after {date}.':
     '{milestone} steht vor dem ersten Tag. Der Meilenstein folgt jetzt auf {date}.',
 
+  // Exported Excel file. The import has to recognise these labels (see excelLabels.ts).
+  'Hours per lesson': 'Stunden pro Lektion',
+  Headcount: 'Anzahl Personen',
+  'Planned / Actual': 'Soll / Ist',
+  'Planned h per person': 'Soll h pro Person',
+  'Actual h per person': 'Ist h pro Person',
+  'Planned h': 'Soll h',
+  'Actual h': 'Ist h',
+  'Totals per day': 'Total pro Tag',
+  'Totals per phase': 'Total pro Phase',
+  'Totals per person': 'Total pro Person',
+  'Total team hours': 'Total Teamstunden',
+  'Reserve (available − planned)': 'Reserve (verfügbar − Soll)',
+  'Reserve (available − actual)': 'Reserve (verfügbar − Ist)',
+  Legend: 'Legende',
+  'Planned lesson': 'Geplante Lektion',
+  'Lesson in which the work was done': 'Lektion, in der gearbeitet wurde',
+  Milestone: 'Meilenstein',
+  'Value that can be changed': 'Wert, der geändert werden kann',
+  'Within the plan or the available time': 'Innerhalb des Plans oder der verfügbaren Zeit',
+  'Over the plan or the available time': 'Über dem Plan oder der verfügbaren Zeit',
+  'Page &P of &N': 'Seite &P von &N',
+
   // Files that cannot be opened
   'This file is larger than 10 MB, so it is probably not a schedule. Choose another file.':
     'Diese Datei ist grösser als 10 MB und darum wohl kein Zeitplan. Wähle eine andere Datei.',

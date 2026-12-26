@@ -29,16 +29,15 @@ export function t(text: Text, values: Record<string, string | number> = {}): str
   return translated.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
 }
 
-/** Uses the language from the last visit, or else the language of the browser. */
+/** Starts in German, unless English was chosen on the last visit. */
 export function startLanguage() {
   let saved: string | null = null;
   try {
     saved = window.localStorage.getItem(KEY);
   } catch {
-    // The storage can be blocked. Then the language of the browser is used.
+    // The storage can be blocked. Then the application starts in German.
   }
-  const wanted = saved ?? navigator.language;
-  setLanguage(wanted.startsWith('de') ? 'de' : 'en');
+  setLanguage(saved === 'en' ? 'en' : 'de');
 }
 
 /** Remembers the language for the next visit, if the browser allows it. */
