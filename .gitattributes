@@ -1,0 +1,5 @@
+# Store text files with LF line endings on every operating system, so that
+# the formatter gives the same result on Windows and on GitHub.
+* text=auto eol=lf
+*.png binary
+*.xlsx binary
